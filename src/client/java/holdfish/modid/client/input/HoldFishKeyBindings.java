@@ -2,6 +2,7 @@ package holdfish.modid.client.input;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import holdfish.modid.HoldFish;
+import holdfish.modid.client.config.HoldFishConfig;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
@@ -33,6 +34,14 @@ public final class HoldFishKeyBindings {
             )
     );
 
+    private static final KeyMapping EXPORT_CONFIG = KeyMappingHelper.registerKeyMapping(
+            new KeyMapping("key.holdfish.export_config", InputConstants.Type.KEYBOARD, InputConstants.KEY_F8, CATEGORY)
+    );
+
+    private static final KeyMapping IMPORT_CONFIG = KeyMappingHelper.registerKeyMapping(
+            new KeyMapping("key.holdfish.import_config", InputConstants.Type.KEYBOARD, InputConstants.KEY_F9, CATEGORY)
+    );
+
     private HoldFishKeyBindings() {}
 
     public static void register() {
@@ -42,6 +51,18 @@ public final class HoldFishKeyBindings {
             }
             while (PRINT_COMPONENTS.consumeClick()) {
                 printToChat(client);
+            }
+            while (EXPORT_CONFIG.consumeClick()) {
+                boolean success = HoldFishConfig.exportAll();
+                client.gui.hud.setOverlayMessage(Component.literal(success
+                        ? "HoldFish: full config exported to config/holdfish-export.json (F9 imports it)."
+                        : "HoldFish: config export failed; check the log."), true);
+            }
+            while (IMPORT_CONFIG.consumeClick()) {
+                boolean success = HoldFishConfig.importAll();
+                client.gui.hud.setOverlayMessage(Component.literal(success
+                        ? "HoldFish: full config imported and applied."
+                        : "HoldFish: import failed; place a valid holdfish-export.json in config/."), true);
             }
         });
     }
