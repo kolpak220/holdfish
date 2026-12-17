@@ -20,11 +20,18 @@ public final class HoldFishConfigScreen {
         ConfigCategory display = builder.getOrCreateCategory(Component.literal("Display"));
         addBoolean(entries, display, "Enable HoldFish", config.enabled, v -> config.enabled = v, true);
         addBoolean(entries, display, "Show item icon", config.showItemIcon, v -> config.showItemIcon = v, true);
+        display.addEntry(entries.startIntField(Component.literal("Holding mode (0=None, 1=Front one hand, 2=Front two hands, 3=Above head two hands)"), config.animationMode)
+                .setDefaultValue(0).setMin(0).setMax(3)
+                .setSaveConsumer(v -> config.animationMode = v).build());
         display.addEntry(entries.startDoubleField(Component.literal("Maximum distance"), config.maxDistance)
                 .setDefaultValue(32.0).setMin(1.0).setMax(128.0)
                 .setSaveConsumer(v -> config.maxDistance = v).build());
 
         ConfigCategory information = builder.getOrCreateCategory(Component.literal("Information"));
+        addBoolean(entries, information, "Enable custom information display", config.showInfo,
+                v -> config.showInfo = v, true);
+        addBoolean(entries, information, "Show information only while sneaking", config.infoOnlyWhileSneaking,
+                v -> config.infoOnlyWhileSneaking = v, false);
         addBoolean(entries, information, "Show player nickname while holding", config.showNickname,
                 v -> config.showNickname = v, true);
         addBoolean(entries, information, "Show item name", config.showItemName, v -> config.showItemName = v, true);
@@ -44,7 +51,8 @@ public final class HoldFishConfigScreen {
                 Component.literal("5 cm is the neutral size. Larger fish grow and smaller fish shrink; the result is clamped between 0.5x and 2.5x.")
         ).build());
 
-        addTransform(builder, entries, "Item transform", config.item, 4.0);
+        addTransform(builder, entries, "Item transform (above head)", config.item, 4.0);
+        addTransform(builder, entries, "Item transform (in front)", config.frontItem, 4.0);
         ConfigCategory infoLayout = builder.getOrCreateCategory(Component.literal("Information layout"));
         addDouble(entries, infoLayout, "Maximum block width (pixels)", config.infoMaxWidth, 40, 320, v -> config.infoMaxWidth = v);
         addPosition(builder, entries, "Information position", config.info);
