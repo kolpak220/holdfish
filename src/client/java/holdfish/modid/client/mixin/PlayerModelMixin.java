@@ -1,7 +1,7 @@
 package holdfish.modid.client.mixin;
 
 import holdfish.modid.client.config.HoldFishConfig;
-import net.minecraft.client.model.ModelPart;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.world.item.ItemStack;
