@@ -19,12 +19,13 @@ The mod renders a small 3D copy of the player's main-hand item and displays its 
 - Custom information has a master toggle, configurable position, and an Always / Only while sneaking visibility setting.
 - In-game settings screen through Mod Menu and Cloth Config.
 - Settings persist in `config/holdfish.json` and are applied by the renderer without restarting.
-- Full configuration export/import: **F8** writes every setting and transform to `config/holdfish-export.json`; **F9** imports that file and applies it. Both shortcuts can be rebound in Controls.
-- Inspect the held main-hand item with configurable keybinds: **K** copies its item data and all components to the clipboard; **J** prints the same export to your local chat (not server chat).
+- A central utility menu on **K** for settings, item-pool editing, test-fish generation, full configuration export/import, and held-item component copying/printing.
+- A searchable registry browser to add/remove animation item IDs; **Reset pool: all fish** restores the default `*` pool.
+- A test-fish generator with editable or randomized CustomFishing ID, size, price, and quality. Giving the item uses the server's normal `/give` command and therefore requires OP or cheats.
 
 ### Animation item pool
 
-The default pool is `*`, meaning all recognized fish are included automatically, regardless of their Minecraft base item. With **Require fish metadata** enabled, an item must contain `CustomFishing` data to trigger an arm pose. Replace `*` with specific registry IDs separated by commas or new lines to narrow the pool.
+The default pool is `*`, meaning all recognized fish are included automatically, regardless of their Minecraft base item. With **Require fish metadata** enabled, an item must contain `CustomFishing` data to trigger an arm pose. Open **K → Animation item pool** to search the item registry and add/remove IDs. Use **Reset pool: all fish** to restore the default.
 
 ### Fish size scaling
 
