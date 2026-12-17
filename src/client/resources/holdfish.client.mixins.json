@@ -5,7 +5,8 @@
   "client": [
     "ExampleClientMixin",
     "AvatarRendererMixin",
-    "PlayerModelMixin"
+    "PlayerModelMixin",
+    "ItemInHandLayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
