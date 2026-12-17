@@ -87,8 +87,8 @@ public final class HoldFishItemPoolScreen extends Screen {
                 button.active = false;
             } else {
                 String id = filtered.get(index);
-                button.setMessage(Component.literal((selected.contains(id) ? "−  " : "+  ") + id));
-                button.active = !allFish || selected.contains(id);
+                button.setMessage(Component.literal((allFish ? "Set pool: " : (selected.contains(id) ? "−  " : "+  ")) + id));
+                button.active = true;
             }
         }
         if (previous != null) previous.active = page > 0;
@@ -113,7 +113,7 @@ public final class HoldFishItemPoolScreen extends Screen {
         Set<String> selected = selectedIds();
         if (selected.contains(id)) selected.remove(id);
         else selected.add(id);
-        HoldFishConfig.get().animationItemPool = String.join("\\n", selected);
+        HoldFishConfig.get().animationItemPool = String.join(",", selected);
         HoldFishConfig.save();
         refreshRows();
     }
