@@ -18,32 +18,56 @@ public final class HoldFishConfigScreen {
         ConfigEntryBuilder entries = builder.entryBuilder();
 
         ConfigCategory display = builder.getOrCreateCategory(Component.literal("Display"));
-        display.addEntry(entries.startBooleanToggle(Component.literal("Enable HoldFish"), config.enabled)
-                .setDefaultValue(true).setSaveConsumer(v -> config.enabled = v).build());
-        display.addEntry(entries.startBooleanToggle(Component.literal("Show item icon"), config.showItemIcon)
-                .setDefaultValue(true).setSaveConsumer(v -> config.showItemIcon = v).build());
+        addBoolean(entries, display, "Enable HoldFish", config.enabled, v -> config.enabled = v, true);
+        addBoolean(entries, display, "Show item icon", config.showItemIcon, v -> config.showItemIcon = v, true);
+        addBoolean(entries, display, "Show for local player", config.showLocalPlayer, v -> config.showLocalPlayer = v, true);
+        addBoolean(entries, display, "Show for other players", config.showOtherPlayers, v -> config.showOtherPlayers = v, true);
         display.addEntry(entries.startDoubleField(Component.literal("Maximum distance"), config.maxDistance)
                 .setDefaultValue(32.0).setMin(1.0).setMax(128.0)
                 .setSaveConsumer(v -> config.maxDistance = v).build());
 
         ConfigCategory information = builder.getOrCreateCategory(Component.literal("Information"));
-        information.addEntry(entries.startBooleanToggle(Component.literal("Show item name"), config.showItemName)
-                .setDefaultValue(true).setSaveConsumer(v -> config.showItemName = v).build());
-        information.addEntry(entries.startBooleanToggle(Component.literal("Show stack count"), config.showCount)
-                .setDefaultValue(true).setSaveConsumer(v -> config.showCount = v).build());
+        addBoolean(entries, information, "Show player nickname while holding", config.showNickname,
+                v -> config.showNickname = v, true);
+        addBoolean(entries, information, "Show item name", config.showItemName, v -> config.showItemName = v, true);
+        addBoolean(entries, information, "Use custom item name", config.showCustomName, v -> config.showCustomName = v, true);
+        addBoolean(entries, information, "Show stack count", config.showCount, v -> config.showCount = v, true);
+        addBoolean(entries, information, "Show enchantments", config.showEnchantments, v -> config.showEnchantments = v, false);
+        addBoolean(entries, information, "Show durability", config.showDurability, v -> config.showDurability = v, false);
+        addBoolean(entries, information, "Show all item components", config.showAllComponents,
+                v -> config.showAllComponents = v, false);
 
         addTransform(builder, entries, "Item transform", config.item, 4.0);
+        addPosition(builder, entries, "Information position", config.info);
         addTransform(builder, entries, "Fish transform (future)", config.fish, 8.0);
 
+        ConfigCategory debug = builder.getOrCreateCategory(Component.literal("Debug"));
+        addBoolean(entries, debug, "Show debug information", config.showDebug, v -> config.showDebug = v, false);
+        addBoolean(entries, debug, "Show anchor marker", config.showAnchor, v -> config.showAnchor = v, false);
+        addBoolean(entries, debug, "Show coordinate axes", config.showAxes, v -> config.showAxes = v, false);
+        addBoolean(entries, debug, "Log render information", config.logRenderInfo, v -> config.logRenderInfo = v, false);
+
         return builder.build();
+    }
+
+    private static void addBoolean(ConfigEntryBuilder entries, ConfigCategory category, String label,
+                                   boolean value, java.util.function.Consumer<Boolean> save, boolean defaultValue) {
+        category.addEntry(entries.startBooleanToggle(Component.literal(label), value)
+                .setDefaultValue(defaultValue).setSaveConsumer(save).build());
+    }
+
+    private static void addPosition(ConfigBuilder builder, ConfigEntryBuilder entries, String title,
+                                    HoldFishConfig.Transform transform) {
+        ConfigCategory category = builder.getOrCreateCategory(Component.literal(title));
+        addDouble(entries, category, "Position X", transform.x, -4, 4, v -> transform.x = v);
+        addDouble(entries, category, "Position Y", transform.y, -8, 8, v -> transform.y = v);
+        addDouble(entries, category, "Position Z", transform.z, -4, 4, v -> transform.z = v);
     }
 
     private static void addTransform(ConfigBuilder builder, ConfigEntryBuilder entries, String title,
                                      HoldFishConfig.Transform transform, double scaleMax) {
         ConfigCategory category = builder.getOrCreateCategory(Component.literal(title));
-        addDouble(entries, category, "Position X", transform.x, -4, 4, v -> transform.x = v);
-        addDouble(entries, category, "Position Y", transform.y, -4, 8, v -> transform.y = v);
-        addDouble(entries, category, "Position Z", transform.z, -4, 4, v -> transform.z = v);
+        addPosition(builder, entries, title, transform);
         addDouble(entries, category, "Rotation X", transform.rotationX, -180, 180, v -> transform.rotationX = v);
         addDouble(entries, category, "Rotation Y", transform.rotationY, -180, 180, v -> transform.rotationY = v);
         addDouble(entries, category, "Rotation Z", transform.rotationZ, -180, 180, v -> transform.rotationZ = v);
