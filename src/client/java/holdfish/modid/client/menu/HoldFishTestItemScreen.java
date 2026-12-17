@@ -49,8 +49,10 @@ public final class HoldFishTestItemScreen extends Screen {
 
         addRenderableWidget(Button.builder(Component.literal("Randomize properties"), b -> randomize())
                 .bounds(x, y + 94, 240, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Give myself test fish"), b -> giveTestFish())
+        Button giveButton = addRenderableWidget(Button.builder(Component.literal("Give myself test fish"), b -> giveTestFish())
                 .bounds(x, y + 120, 240, 20).build());
+        giveButton.active = this.minecraft.player != null && this.minecraft.player.connection != null
+                && this.minecraft.player.connection.getCommands().getRoot().getChild("give") != null;
         addRenderableWidget(Button.builder(Component.literal("Back"), b -> onClose())
                 .bounds(x, y + 150, 240, 20).build());
     }
