@@ -23,13 +23,8 @@ public final class HoldFishConfigScreen {
         display.addEntry(entries.startIntField(Component.literal("Holding mode (0=None, 1=Front one hand, 2=Front two hands, 3=Above head two hands)"), config.animationMode)
                 .setDefaultValue(0).setMin(0).setMax(3)
                 .setSaveConsumer(v -> config.animationMode = v).build());
-        display.addEntry(entries.startBooleanToggle(Component.literal("Require fish metadata (CustomFishing)"), config.requireFishMetadata)
-                .setDefaultValue(true).setSaveConsumer(v -> config.requireFishMetadata = v).build());
         display.addEntry(entries.startTextDescription(Component.literal(
-                "The default pool includes all recognized fish. Press K and open Animation item pool to search the item registry and add or remove specific item IDs."
-        )).build());
-        display.addEntry(entries.startTextDescription(Component.literal(
-                "Configuration export/import and held-item component copying are available from the HoldFish menu on K."
+                "Holding poses are limited to vanilla fish items: cod, salmon, tropical fish, pufferfish, their cooked forms, and fish buckets."
         )).build());
         display.addEntry(entries.startDoubleField(Component.literal("Maximum distance"), config.maxDistance)
                 .setDefaultValue(32.0).setMin(1.0).setMax(128.0)
