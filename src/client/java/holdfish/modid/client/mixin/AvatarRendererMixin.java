@@ -48,7 +48,7 @@ public abstract class AvatarRendererMixin {
                 : new Vec3(0.0, state.boundingBoxHeight + 0.5, 0.0);
 
         poseStack.pushPose();
-        submitNodeCollector.order(0).submitNameTag(
+        submitNodeCollector.submitNameTag(
                 poseStack,
                 attachment,
                 0,
