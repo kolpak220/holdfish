@@ -2,6 +2,7 @@ package holdfish.modid.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import holdfish.modid.client.config.HoldFishConfig;
+import holdfish.modid.client.fish.FishItemData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -39,38 +40,34 @@ public abstract class AvatarRendererMixin {
         }
 
         List<String> blocks = new ArrayList<>();
-        if (config.showItemName) {
+        FishItemData fish = FishItemData.from(heldStack);
+        if (fish != null) {
+            if (config.showItemName) addBlock(blocks, fish.name());
+            if (fish.size() != null) addBlock(blocks, "Size: " + FishItemData.formatNumber(fish.size()) + " cm");
+            if (!fish.quality().isBlank()) addBlock(blocks, "Quality: " + fish.quality());
+            if (fish.price() != null) addBlock(blocks, "Price: " + FishItemData.formatNumber(fish.price()));
+        } else if (config.showItemName) {
             String itemName = config.showCustomName || heldStack.get(DataComponents.CUSTOM_NAME) == null
                     ? heldStack.getHoverName().getString()
                     : heldStack.getItem().getName(heldStack).getString();
             addBlock(blocks, itemName);
         }
+
         if (config.showCount && heldStack.getCount() > 1) {
             addBlock(blocks, "×" + heldStack.getCount());
         }
 
         String componentDump = heldStack.getComponents().toString();
-        if (config.showEnchantments) {
-            addFilteredComponentBlock(blocks, componentDump, "enchant");
-        }
-        if (config.showDurability) {
-            addFilteredComponentBlock(blocks, componentDump, "damage", "durability");
-        }
-        if (config.showAllComponents) {
-            addBlock(blocks, componentDump);
-        }
-
-        if (config.showDebug) {
-            addBlock(blocks, "DEBUG item=" + heldStack.getItem());
-        }
-        if (config.showAnchor) {
-            addBlock(blocks, "[ANCHOR]");
-        }
-        if (config.showAxes) {
-            addBlock(blocks, "[X / Y / Z]");
-        }
+        if (config.showEnchantments) addFilteredComponentBlock(blocks, componentDump, "enchant");
+        if (config.showDurability) addFilteredComponentBlock(blocks, componentDump, "damage", "durability");
+        if (config.showAllComponents) addBlock(blocks, componentDump);
+        if (config.showDebug) addBlock(blocks, "DEBUG item=" + heldStack.getItem());
+        if (config.showAnchor) addBlock(blocks, "[ANCHOR]");
+        if (config.showAxes) addBlock(blocks, "[X / Y / Z]");
 
         if (!blocks.isEmpty()) {
+            // Use the same extracted name-tag attachment for local and remote players.
+            // Stack upward from the base so long labels never descend through the item/floor.
             Vec3 attachment = state.nameTagAttachment != null
                     ? state.nameTagAttachment
                     : new Vec3(0.0, state.boundingBoxHeight + 0.5, 0.0);
@@ -86,7 +83,7 @@ public abstract class AvatarRendererMixin {
             for (String block : blocks) {
                 List<String> lines = wrapText(block, font, maxWidth);
                 for (String line : lines) {
-                    Vec3 lineAttachment = attachment.add(0.0, -verticalOffset, 0.0);
+                    Vec3 lineAttachment = attachment.add(0.0, verticalOffset, 0.0);
                     submitNodeCollector.submitNameTag(
                             poseStack, lineAttachment, 0, Component.literal(line),
                             false, state.lightCoords, camera
@@ -98,15 +95,11 @@ public abstract class AvatarRendererMixin {
             poseStack.popPose();
         }
 
-        if (!config.showNickname) {
-            callbackInfo.cancel();
-        }
+        if (!config.showNickname) callbackInfo.cancel();
     }
 
     private static void addBlock(List<String> blocks, String value) {
-        if (value != null && !value.isBlank()) {
-            blocks.add(value.trim());
-        }
+        if (value != null && !value.isBlank()) blocks.add(value.trim());
     }
 
     private static void addFilteredComponentBlock(List<String> blocks, String componentDump, String... filters) {
@@ -129,20 +122,16 @@ public abstract class AvatarRendererMixin {
 
         for (String word : text.split("\\s+")) {
             if (word.isEmpty()) continue;
-
             String candidate = line.isEmpty() ? word : line + " " + word;
             if (font.width(candidate) <= maxWidth) {
                 line.setLength(0);
                 line.append(candidate);
                 continue;
             }
-
             if (!line.isEmpty()) {
                 lines.add(line.toString());
                 line.setLength(0);
             }
-
-            // Split unusually long words (or component identifiers) that exceed the width.
             StringBuilder fragment = new StringBuilder();
             for (int i = 0; i < word.length(); i++) {
                 char character = word.charAt(i);
@@ -155,7 +144,6 @@ public abstract class AvatarRendererMixin {
             }
             line.append(fragment);
         }
-
         if (!line.isEmpty()) lines.add(line.toString());
         return lines;
     }
