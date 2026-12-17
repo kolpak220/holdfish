@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,8 +17,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Submits the held-item label as part of the player's render pass.
- * Doing this in submit (rather than name-display submission) also covers
- * the local player, whose vanilla nameplate is normally suppressed.
+ * This also covers the local player, whose vanilla nameplate is normally
+ * suppressed and therefore has no extracted name-tag attachment.
  */
 @Mixin(AvatarRenderer.class)
 public abstract class AvatarRendererMixin {
@@ -42,15 +43,22 @@ public abstract class AvatarRendererMixin {
             label = Component.literal(label.getString() + " ×" + heldStack.getCount());
         }
 
+        // Vanilla only populates nameTagAttachment when its own nameplate is
+        // eligible to render. Provide the equivalent head-height anchor when
+        // that is absent (notably for the local player).
+        Vec3 attachment = state.nameTagAttachment != null
+                ? state.nameTagAttachment
+                : new Vec3(0.0, state.boundingBoxHeight + 0.5, 0.0);
+
         poseStack.pushPose();
         poseStack.translate(0.0F, 0.30F, 0.0F);
 
         submitNodeCollector.order(0).submitNameTag(
                 poseStack,
-                state.nameTagAttachment,
+                attachment,
                 0,
                 label,
-                !state.isDiscrete,
+                false,
                 state.lightCoords,
                 camera
         );
