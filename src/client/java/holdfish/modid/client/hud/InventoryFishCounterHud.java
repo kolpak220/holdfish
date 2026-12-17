@@ -41,7 +41,7 @@ public final class InventoryFishCounterHud {
         int totalFish = 0;
         BigDecimal totalCoins = BigDecimal.ZERO;
 
-        for (ItemStack stack : inventory.items) {
+        for (ItemStack stack : inventory.getNonEquipmentItems()) {
             if (stack == null || stack.isEmpty()) continue;
             FishItemData fish = FishItemData.from(stack);
             if (fish == null && !config.isAnimationItem(stack)) continue;
@@ -53,6 +53,21 @@ public final class InventoryFishCounterHud {
             countsByPrice.merge(unitPrice, amount, Integer::sum);
             totalFish += amount;
             totalCoins = totalCoins.add(unitPrice.multiply(BigDecimal.valueOf(amount)));
+        }
+
+        // The offhand slot is stored separately from the 36 regular inventory slots.
+        ItemStack offhand = minecraft.player.getOffhandItem();
+        if (!offhand.isEmpty()) {
+            FishItemData fish = FishItemData.from(offhand);
+            if (fish != null || config.isAnimationItem(offhand)) {
+                double rawPrice = fish != null && fish.price() != null ? fish.price() : 1.0;
+                if (!Double.isFinite(rawPrice) || rawPrice < 0.0) rawPrice = 1.0;
+                BigDecimal unitPrice = BigDecimal.valueOf(rawPrice).stripTrailingZeros();
+                int amount = offhand.getCount();
+                countsByPrice.merge(unitPrice, amount, Integer::sum);
+                totalFish += amount;
+                totalCoins = totalCoins.add(unitPrice.multiply(BigDecimal.valueOf(amount)));
+            }
         }
 
         if (totalFish == 0) return;
