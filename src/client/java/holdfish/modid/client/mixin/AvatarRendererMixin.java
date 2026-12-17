@@ -80,24 +80,20 @@ public abstract class AvatarRendererMixin {
             int maxWidth = (int) Math.round(config.infoMaxWidth);
             double lineStep = 0.25;
             double blockGap = 0.10;
-            int lineIndex = 0;
+            double verticalOffset = 0.0;
 
             poseStack.pushPose();
             for (String block : blocks) {
                 List<String> lines = wrapText(block, font, maxWidth);
                 for (String line : lines) {
-                    Vec3 lineAttachment = attachment.add(0.0, -lineIndex * lineStep, 0.0);
+                    Vec3 lineAttachment = attachment.add(0.0, -verticalOffset, 0.0);
                     submitNodeCollector.submitNameTag(
                             poseStack, lineAttachment, 0, Component.literal(line),
                             false, state.lightCoords, camera
                     );
-                    lineIndex++;
+                    verticalOffset += lineStep;
                 }
-                lineIndex++;
-                // Keep a small visual gap between independently rendered information blocks.
-                if (lineIndex > 0) {
-                    // The extra line slot above is the block separator.
-                }
+                verticalOffset += blockGap;
             }
             poseStack.popPose();
         }
