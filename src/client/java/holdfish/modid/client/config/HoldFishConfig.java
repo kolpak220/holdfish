@@ -51,6 +51,11 @@ public final class HoldFishConfig {
     public boolean effectSizeScaling = true;
     public boolean effectMetallicHighlight = true;
     public boolean effectTreasureFragments = true;
+    public boolean effectFallingChips = true;
+    public double effectChipRandomness = 0.85;
+    public double effectChipGravity = 1.0;
+    public int effectChipCount = 16;
+    public double effectChipSize = 0.055;
 
     // Render colors are editable hexadecimal RGB values.
     public String effectSilverColor = "#C8D2DF";
@@ -170,6 +175,10 @@ public final class HoldFishConfig {
         effectFragmentSize = clamp(effectFragmentSize, 0.005, 0.25);
         effectFragmentCount = (int) clamp(effectFragmentCount, 0, 16);
         effectFragmentSpeed = clamp(effectFragmentSpeed, 0.0, 5.0);
+        effectChipRandomness = clamp(effectChipRandomness, 0.0, 2.0);
+        effectChipGravity = clamp(effectChipGravity, 0.1, 3.0);
+        effectChipCount = (int) clamp(effectChipCount, 0, 32);
+        effectChipSize = clamp(effectChipSize, 0.005, 0.25);
         effectHighlightWidth = clamp(effectHighlightWidth, 0.005, 0.25);
         effectHighlightSpeed = clamp(effectHighlightSpeed, 0.0, 5.0);
         effectSizeMinScale = clamp(effectSizeMinScale, 0.1, 2.0);

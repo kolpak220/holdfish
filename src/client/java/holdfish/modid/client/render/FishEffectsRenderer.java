@@ -8,200 +8,151 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 /**
- * Builds a volumetric-looking field around the held fish from lightweight 3D ribbons
- * and crossed glints. Geometry is attached to the item transform, not to the camera.
+ * Minecraft-style dropped-loot effect: small voxel chips break away from the fish,
+ * tumble under gravity, and inherit the fish quality as a metallic glow tint.
  */
 public final class FishEffectsRenderer {
     private static final double TAU = Math.PI * 2.0;
-    private static final int SEGMENTS = 64;
+    private static final double CHIP_LIFETIME = 2.35;
 
     private FishEffectsRenderer() {}
 
     public static void submit(PoseStack poseStack, SubmitNodeCollector collector,
                               FishItemData fish, HoldFishConfig config) {
-        if (!config.effectsEnabled || fish == null) return;
+        if (!config.effectsEnabled || fish == null || !config.effectFallingChips) return;
 
         int quality = qualityTier(fish.quality());
         int price = priceTier(fish.price(), config);
-        if (quality == 0 && price == 0) return;
+        if (price == 0) return;
 
         int silver = parseColor(config.effectSilverColor, 0xC8D2DF);
         int gold = parseColor(config.effectGoldColor, 0xFFD45A);
-        int priceColor = parseColor(config.effectPriceColor, 0xFFB52E);
-        int qualityColor = quality == 1 ? silver : gold;
+        int priceColor = parseColor(config.effectPriceColor, 0xD99A42);
+        int qualityColor = quality == 1 ? silver : quality == 2 ? gold : 0xFFFFFF;
 
         double sizeScale = 1.0;
         if (config.effectSizeScaling && fish.size() != null && Float.isFinite(fish.size())) {
             double normalized = clamp((fish.size() - 1.0) / 99.0, 0.0, 1.0);
             sizeScale = lerp(config.effectSizeMinScale, config.effectSizeMaxScale, normalized);
         }
-
-        // Capture the computed scale in an effectively-final value for the geometry callback.
         final double effectScale = sizeScale;
-        double time = System.nanoTime() / 1_000_000_000.0;
-        double auraRadius = config.effectAuraRadius * effectScale;
-        double auraWidth = config.effectAuraWidth * effectScale;
-        double haloRadius = config.effectHaloRadius * effectScale;
-        double haloWidth = config.effectHaloWidth * effectScale;
-        double haloAngle = time * Math.toRadians(config.effectHaloRotationSpeed);
+        final double time = System.nanoTime() / 1_000_000_000.0;
 
-        int sparkleCount = config.effectPriceSparkles
-                ? Math.min(config.effectSparkleCount, switch (price) {
-                    case 1 -> 1; case 2 -> 2; case 3 -> 3; case 4 -> 5; case 5 -> 8; default -> 0;
-                }) : 0;
-        int fragmentCount = config.effectTreasureFragments && price >= 5
-                ? config.effectFragmentCount : 0;
-
-        boolean drawAura = config.effectQualityAura && quality > 0;
-        boolean drawHalo = (config.effectQualityHalo && quality > 0)
-                || (config.effectPriceGlow && price >= 4);
-        boolean drawPriceGlow = config.effectPriceGlow && price >= 3;
-        boolean drawHighlight = config.effectMetallicHighlight && quality > 0;
+        // A stable seed gives each fish its own random chip layout without flickering every frame.
+        long seed = mix64(fish.id().hashCode() * 0x9E3779B97F4A7C15L
+                ^ Double.doubleToLongBits(fish.price() == null ? 0.0 : fish.price())
+                ^ Float.floatToIntBits(fish.size() == null ? 0.0f : fish.size())
+                ^ (long) quality * 0xD1B54A32D192ED03L);
+        int chipCount = chipCountForTier(price, config.effectChipCount);
+        double chipScale = config.effectChipSize * effectScale;
+        double gravity = config.effectChipGravity;
+        double randomness = config.effectChipRandomness;
 
         collector.submitCustomGeometry(poseStack, RenderTypes.lightning(), (pose, buffer) -> {
-            // Three intersecting, irregular, partial ellipsoid ribbons replace the old flat ring.
-            // Their planes and centers differ, so the field remains visible as the view rotates.
-            if (drawAura) {
-                for (int plane = 0; plane < 3; plane++) {
-                    double phase = time * (0.10 + plane * 0.025) + plane * 1.7;
-                    emitDiffusionRibbon(buffer, pose, auraRadius * (0.92 + plane * 0.10),
-                            auraRadius * (0.58 + plane * 0.07), auraWidth * (1.7 - plane * 0.25),
-                            qualityColor, (float) (config.effectAuraOpacity * 0.72),
-                            plane, phase, 0.12 + plane * 0.025);
-                }
-                // A second, offset wisp layer makes the aura read as a loose cloud, not a cage.
-                emitDiffusionRibbon(buffer, pose, auraRadius * 1.10, auraRadius * 0.72,
-                        auraWidth * 0.72, qualityColor, (float) (config.effectAuraOpacity * 0.40),
-                        1, -time * 0.075 + 0.8, 0.18);
-            }
+            for (int i = 0; i < chipCount; i++) {
+                long chipSeed = mix64(seed + i * 0x9E3779B97F4A7C15L);
+                double r0 = random01(chipSeed);
+                double r1 = random01(chipSeed + 1);
+                double r2 = random01(chipSeed + 2);
+                double r3 = random01(chipSeed + 3);
+                double r4 = random01(chipSeed + 4);
+                double r5 = random01(chipSeed + 5);
+                double r6 = random01(chipSeed + 6);
+                double r7 = random01(chipSeed + 7);
 
-            if (drawPriceGlow) {
-                emitDiffusionRibbon(buffer, pose, auraRadius * 1.18, auraRadius * 0.82,
-                        auraWidth * 0.95, priceColor, (float) (config.effectAuraOpacity
-                                * (0.48 + Math.min(0.42, (price - 3) * 0.14))),
-                        2, -time * 0.09, 0.23);
-            }
+                // Each chip has an independent launch point, velocity, spin and respawn phase.
+                double phase = fract(time / CHIP_LIFETIME + r0);
+                double age = phase * CHIP_LIFETIME;
+                double angle = r1 * TAU;
+                double launchRadius = (0.12 + r2 * 0.28) * randomness;
+                double startX = Math.cos(angle) * launchRadius;
+                double startY = (r3 - 0.15) * 0.24;
+                double startZ = Math.sin(angle) * launchRadius;
+                double velocityX = Math.cos(angle) * (0.12 + r4 * 0.28) * randomness;
+                double velocityY = (0.22 + r5 * 0.38) * randomness;
+                double velocityZ = Math.sin(angle) * (0.12 + r6 * 0.28) * randomness;
 
-            // Halos are now offset 3D orbital arcs rather than a single face-on circle.
-            if (drawHalo) {
-                emitOrbitalArc(buffer, pose, haloRadius, haloWidth, quality > 0 ? qualityColor : priceColor,
-                        0.88f, 0, haloAngle, 0.0);
-                emitOrbitalArc(buffer, pose, haloRadius * 0.92, haloWidth * 0.72,
-                        quality > 0 ? qualityColor : priceColor, 0.68f, 1,
-                        -haloAngle * 0.73 + 0.9, 0.14);
-                if (quality == 2 || price >= 5) {
-                    emitOrbitalArc(buffer, pose, haloRadius * 1.12, haloWidth * 0.62,
-                            quality == 2 ? qualityColor : priceColor, 0.62f, 2,
-                            haloAngle * 0.51 + 1.8, -0.12);
-                }
-            }
+                double x = startX + velocityX * age + Math.sin(age * (2.1 + r7 * 2.0) + r1 * TAU) * 0.025;
+                double y = startY + velocityY * age - 0.5 * 0.62 * gravity * age * age;
+                double z = startZ + velocityZ * age + Math.cos(age * (1.7 + r4) + r2 * TAU) * 0.025;
 
-            // Glints occupy a 3D ellipsoid around the fish; each is crossed in three planes.
-            for (int i = 0; i < sparkleCount; i++) {
-                double phase = time * config.effectSparkleSpeed + TAU * i / Math.max(1, sparkleCount);
-                double x = Math.cos(phase) * haloRadius * (0.95 + 0.10 * Math.sin(i * 2.1));
-                double y = Math.sin(phase * 1.13 + i) * haloRadius * 0.62;
-                double z = Math.sin(phase * 0.77 + i * 2.4) * haloRadius * 0.58;
-                double pulse = 0.52 + 0.48 * Math.sin(time * 3.0 + i * 1.7);
-                emitGlint3D(buffer, pose, x, y, z,
-                        config.effectSparkleSize * effectScale * (0.7 + pulse * 0.55),
-                        priceColor, (float) (0.48 + pulse * 0.48));
-            }
+                double width = chipScale * (0.55 + r2 * 0.85);
+                double height = chipScale * (0.45 + r3 * 0.95);
+                double depth = chipScale * (0.40 + r4 * 0.75);
+                double rotationX = age * (2.2 + r5 * 6.0) + r0 * TAU;
+                double rotationY = age * (2.8 + r6 * 7.0) + r1 * TAU;
+                double rotationZ = age * (1.8 + r7 * 5.0) + r2 * TAU;
 
-            // Highest-value fish get small 3D fragments drifting on different orbital paths.
-            for (int i = 0; i < fragmentCount; i++) {
-                double phase = -time * config.effectFragmentSpeed + TAU * i / Math.max(1, fragmentCount);
-                double radius = auraRadius * 1.20;
-                double x = Math.cos(phase) * radius;
-                double y = Math.sin(phase * 0.83 + i) * radius * 0.70;
-                double z = Math.sin(phase * 1.21 + i * 1.9) * radius * 0.65;
-                emitGlint3D(buffer, pose, x, y, z,
-                        config.effectFragmentSize * effectScale, priceColor, 0.92f);
-            }
+                // Fade as the chip drops out; a short pause at the top makes the break-away readable.
+                float fadeIn = (float) clamp(age / 0.12, 0.0, 1.0);
+                float fadeOut = (float) clamp((CHIP_LIFETIME - age) / 0.38, 0.0, 1.0);
+                float alpha = Math.min(fadeIn, fadeOut) * (float) (0.82 + 0.18 * r3);
+                if (alpha <= 0.01f) continue;
 
-            // Metallic glint is a narrow 3D sweep through the item, not a flat screen-facing quad.
-            if (drawHighlight) {
-                double sweep = (time * config.effectHighlightSpeed % 2.0) - 1.0;
-                emitGlint3D(buffer, pose, sweep * 0.42, 0.0, -0.12,
-                        config.effectHighlightWidth * effectScale * 1.8, qualityColor, 0.42f);
+                int chipColor = varyColor(priceColor, 0.82 + r7 * 0.30);
+                emitVoxelChip(buffer, pose, x, y, z, width, height, depth,
+                        rotationX, rotationY, rotationZ, chipColor,
+                        qualityColor, quality > 0, alpha, (float) (0.18 + 0.24 * r6));
             }
         });
     }
 
-    /**
-     * An irregular partial ribbon on one of three orthogonal planes. Elliptical proportions,
-     * radial wobble, and a broken arc produce a diffuse, organic silhouette.
-     */
-    private static void emitDiffusionRibbon(VertexConsumer buffer, PoseStack.Pose pose,
-            double radiusX, double radiusY, double width, int color, float alpha,
-            int plane, double phase, double depthOffset) {
-        emitRibbon(buffer, pose, radiusX, radiusY, width, color, alpha,
-                plane, phase, depthOffset, 0.20, 1.72 * Math.PI, 0.16);
+    private static int chipCountForTier(int tier, int configuredMaximum) {
+        int[] counts = {0, 2, 4, 6, 9, 12, 16};
+        return Math.min(Math.max(0, configuredMaximum), counts[Math.min(6, tier)]);
     }
 
-    private static void emitOrbitalArc(VertexConsumer buffer, PoseStack.Pose pose,
-            double radius, double width, int color, float alpha,
-            int plane, double phase, double depthOffset) {
-        emitRibbon(buffer, pose, radius, radius * 0.72, width, color, alpha,
-                plane, phase, depthOffset, 0.02, 1.88 * Math.PI, 0.075);
-    }
-
-    private static void emitRibbon(VertexConsumer buffer, PoseStack.Pose pose,
-            double radiusX, double radiusY, double width, int color, float alpha,
-            int plane, double phase, double depthOffset, double start, double span, double wobble) {
-        int steps = 42;
-        for (int i = 0; i < steps; i++) {
-            double t0 = start + span * i / steps;
-            double t1 = start + span * (i + 1) / steps;
-            double a0 = t0 + phase;
-            double a1 = t1 + phase;
-            double r0 = 1.0 + wobble * Math.sin(a0 * 3.0 + phase * 0.7);
-            double r1 = 1.0 + wobble * Math.sin(a1 * 3.0 + phase * 0.7);
-            double[] p0 = point(plane, Math.cos(a0) * radiusX * r0,
-                    Math.sin(a0) * radiusY * r0, depthOffset + 0.07 * Math.sin(a0 * 2.0 + phase));
-            double[] p1 = point(plane, Math.cos(a1) * radiusX * r1,
-                    Math.sin(a1) * radiusY * r1, depthOffset + 0.07 * Math.sin(a1 * 2.0 + phase));
-            double[] n0 = normal(plane, a0, width * 0.5);
-            double[] n1 = normal(plane, a1, width * 0.5);
-            float fade0 = (float) Math.sin(Math.PI * (i + 0.5) / steps);
-            float fade1 = (float) Math.sin(Math.PI * (i + 1.5) / steps);
-            float segmentAlpha = alpha * Math.min(fade0, fade1) * (0.82f + 0.18f * (float)Math.sin(a0 * 4.0));
+    private static void emitVoxelChip(VertexConsumer buffer, PoseStack.Pose pose,
+            double cx, double cy, double cz, double sx, double sy, double sz,
+            double rx, double ry, double rz, int baseColor, int qualityColor,
+            boolean glowing, float alpha, float glowStrength) {
+        double[][] faces = {
+            {-1,-1,-1,  1,-1,-1,  1, 1,-1, -1, 1,-1},
+            { 1,-1, 1, -1,-1, 1, -1, 1, 1,  1, 1, 1},
+            {-1,-1, 1, -1,-1,-1, -1, 1,-1, -1, 1, 1},
+            { 1,-1,-1,  1,-1, 1,  1, 1, 1,  1, 1,-1},
+            {-1, 1,-1,  1, 1,-1,  1, 1, 1, -1, 1, 1},
+            {-1,-1, 1,  1,-1, 1,  1,-1,-1, -1,-1,-1}
+        };
+        double[] shade = {0.72, 0.88, 0.62, 0.96, 1.18, 0.52};
+        for (int face = 0; face < faces.length; face++) {
+            double[] v = faces[face];
+            double[] a = rotate(v[0]*sx, v[1]*sy, v[2]*sz, rx, ry, rz);
+            double[] b = rotate(v[3]*sx, v[4]*sy, v[5]*sz, rx, ry, rz);
+            double[] c = rotate(v[6]*sx, v[7]*sy, v[8]*sz, rx, ry, rz);
+            double[] d = rotate(v[9]*sx, v[10]*sy, v[11]*sz, rx, ry, rz);
+            int faceColor = varyColor(baseColor, shade[face]);
+            if (glowing && (face == 0 || face == 3 || face == 4)) {
+                faceColor = blend(faceColor, qualityColor, glowStrength);
+            }
             emitQuad(buffer, pose,
-                    p0[0] - n0[0], p0[1] - n0[1], p0[2] - n0[2],
-                    p0[0] + n0[0], p0[1] + n0[1], p0[2] + n0[2],
-                    p1[0] + n1[0], p1[1] + n1[1], p1[2] + n1[2],
-                    p1[0] - n1[0], p1[1] - n1[1], p1[2] - n1[2],
-                    color, segmentAlpha);
+                    cx+a[0], cy+a[1], cz+a[2], cx+b[0], cy+b[1], cz+b[2],
+                    cx+c[0], cy+c[1], cz+c[2], cx+d[0], cy+d[1], cz+d[2],
+                    faceColor, alpha);
+        }
+
+        // Tiny bright pixel on one corner sells the enchanted/valuable loot glint.
+        if (glowing && glowStrength > 0.05f) {
+            double[] glint = rotate(sx * 0.65, sy * 0.68, sz * 0.65, rx, ry, rz);
+            double g = Math.min(sx, Math.min(sy, sz)) * 0.22;
+            emitQuad(buffer, pose,
+                    cx+glint[0]-g, cy+glint[1], cz+glint[2],
+                    cx+glint[0], cy+glint[1]+g, cz+glint[2],
+                    cx+glint[0]+g, cy+glint[1], cz+glint[2],
+                    cx+glint[0], cy+glint[1]-g, cz+glint[2],
+                    qualityColor, alpha * glowStrength);
         }
     }
 
-    private static double[] point(int plane, double u, double v, double depth) {
-        return switch (plane) {
-            case 1 -> new double[]{u, depth, v}; // XZ
-            case 2 -> new double[]{depth, u, v}; // YZ
-            default -> new double[]{u, v, depth}; // XY
-        };
-    }
-
-    private static double[] normal(int plane, double angle, double halfWidth) {
-        double u = Math.cos(angle) * halfWidth;
-        double v = Math.sin(angle) * halfWidth;
-        return switch (plane) {
-            case 1 -> new double[]{u, 0.0, v};
-            case 2 -> new double[]{0.0, u, v};
-            default -> new double[]{u, v, 0.0};
-        };
-    }
-
-    /** Three orthogonal diamond planes make each sparkle readable from any viewing angle. */
-    private static void emitGlint3D(VertexConsumer buffer, PoseStack.Pose pose,
-            double x, double y, double z, double size, int color, float alpha) {
-        emitQuad(buffer, pose, x, y + size, z, x + size * 0.58, y, z,
-                x, y - size, z, x - size * 0.58, y, z, color, alpha);
-        emitQuad(buffer, pose, x, y, z + size, x + size * 0.58, y, z,
-                x, y, z - size, x - size * 0.58, y, z, color, alpha * 0.82f);
-        emitQuad(buffer, pose, x, y + size, z, x, y, z + size * 0.58,
-                x, y - size, z, x, y, z - size * 0.58, color, alpha * 0.72f);
+    private static double[] rotate(double x, double y, double z, double rx, double ry, double rz) {
+        double cy = Math.cos(ry), sy = Math.sin(ry);
+        double x1 = x * cy + z * sy;
+        double z1 = -x * sy + z * cy;
+        double cx = Math.cos(rx), sx = Math.sin(rx);
+        double y2 = y * cx - z1 * sx;
+        double z2 = y * sx + z1 * cx;
+        double cz = Math.cos(rz), sz = Math.sin(rz);
+        return new double[]{x1 * cz - y2 * sz, x1 * sz + y2 * cz, z2};
     }
 
     private static void emitQuad(VertexConsumer buffer, PoseStack.Pose pose,
@@ -228,14 +179,30 @@ public final class FishEffectsRenderer {
         return 0;
     }
 
+    /** Tier 1 is the 1–9 range, then 10+, 20+, 30+, 40+, 50+. */
     private static int priceTier(Double price, HoldFishConfig config) {
-        if (price == null || !Double.isFinite(price)) return 0;
-        if (price >= config.effectPriceTier50) return 5;
-        if (price >= config.effectPriceTier40) return 4;
-        if (price >= config.effectPriceTier30) return 3;
-        if (price >= config.effectPriceTier20) return 2;
-        if (price >= config.effectPriceTier10) return 1;
-        return 0;
+        if (price == null || !Double.isFinite(price) || price < 1.0) return 0;
+        if (price >= config.effectPriceTier50) return 6;
+        if (price >= config.effectPriceTier40) return 5;
+        if (price >= config.effectPriceTier30) return 4;
+        if (price >= config.effectPriceTier20) return 3;
+        if (price >= config.effectPriceTier10) return 2;
+        return 1;
+    }
+
+    private static int varyColor(int color, double factor) {
+        int r = (int) clamp(((color >> 16) & 255) * factor, 0, 255);
+        int g = (int) clamp(((color >> 8) & 255) * factor, 0, 255);
+        int b = (int) clamp((color & 255) * factor, 0, 255);
+        return (r << 16) | (g << 8) | b;
+    }
+
+    private static int blend(int a, int b, double amount) {
+        double t = clamp(amount, 0.0, 1.0);
+        int r = (int) lerp((a >> 16) & 255, (b >> 16) & 255, t);
+        int g = (int) lerp((a >> 8) & 255, (b >> 8) & 255, t);
+        int bl = (int) lerp(a & 255, b & 255, t);
+        return (r << 16) | (g << 8) | bl;
     }
 
     private static int parseColor(String value, int fallback) {
@@ -247,6 +214,17 @@ public final class FishEffectsRenderer {
         }
     }
 
+    private static long mix64(long z) {
+        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+        return z ^ (z >>> 31);
+    }
+
+    private static double random01(long value) {
+        return (mix64(value) >>> 11) * 0x1.0p-53;
+    }
+
+    private static double fract(double value) { return value - Math.floor(value); }
     private static double lerp(double a, double b, double t) { return a + (b - a) * t; }
     private static double clamp(double value, double min, double max) { return Math.max(min, Math.min(max, value)); }
     private static float clamp(float value, float min, float max) { return Math.max(min, Math.min(max, value)); }
