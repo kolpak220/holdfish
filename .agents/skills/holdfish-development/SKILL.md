@@ -33,6 +33,8 @@ The current milestone is the floating item icon + name + count above every visib
 - Use the existing Fabric player render-layer registration for attached 3D visuals.
 - Keep client-only classes under `src/client`.
 - Avoid unnecessary packets, mixins, dependencies, or direct live-entity access from rendering submission.
+- Client settings live in `client/config/HoldFishConfig`; the Cloth Config screen is exposed through `HoldFishModMenu`.
+- Keep item and fish transforms independent. Fish transform is reserved for future work.
 - Keep transformations balanced with PoseStack push/pop.
 - Preserve visibility and distance guards, and test local-player rendering separately from remote-player rendering.
 
