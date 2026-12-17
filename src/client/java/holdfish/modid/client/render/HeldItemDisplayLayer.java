@@ -5,8 +5,8 @@ import holdfish.modid.client.config.HoldFishConfig;
 import holdfish.modid.client.fish.FishItemData;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.RenderLayer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
-import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.item.ItemStack;
@@ -23,7 +23,7 @@ public final class HeldItemDisplayLayer extends RenderLayer<AvatarRenderState, P
         HoldFishConfig config = HoldFishConfig.get();
         ItemStack heldStack = state.getMainHandItemStack();
 
-        if (!config.enabled || !config.showItemIcon || !config.isAnimationItem(heldStack) || state.isInvisible
+        if (!config.enabled || !config.isAnimationItem(heldStack) || state.isInvisible
                 || state.distanceToCameraSq > config.maxDistance * config.maxDistance
                 || state.getMainHandItemState().isEmpty()) {
             return;
@@ -43,6 +43,7 @@ public final class HeldItemDisplayLayer extends RenderLayer<AvatarRenderState, P
         poseStack.mulPose(new Matrix4f().rotation(com.mojang.math.Axis.ZP.rotationDegrees((float) transform.rotationZ)));
         poseStack.scale(finalScale, finalScale, finalScale);
 
+        if (fish != null) FishEffectsRenderer.submit(poseStack, nodeCollector, fish, config);
         state.getMainHandItemState().submit(
                 poseStack, nodeCollector, light, OverlayTexture.NO_OVERLAY, state.outlineColor
         );

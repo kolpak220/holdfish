@@ -32,7 +32,6 @@ public final class HoldFishConfig {
     public boolean showEnchantments = false;
     public boolean showDurability = false;
     public boolean showAllComponents = false;
-    /** Whether vanilla player nameplates remain visible while the player holds an item. */
     public boolean showNickname = false;
     public boolean showDebug = false;
     public boolean showAnchor = false;
@@ -41,12 +40,49 @@ public final class HoldFishConfig {
     public boolean scaleFishBySize = true;
     public double fishSizeScaleModifier = 0.25;
     public double maxDistance = 32.0;
-    /** Maximum rendered width of each information block, in font pixels. */
     public double infoMaxWidth = 120.0;
 
-    /** Existing above-head item transform; also used by the no-animation mode. */
+    // Fish decoration master switch and independent effect switches.
+    public boolean effectsEnabled = true;
+    public boolean effectQualityAura = true;
+    public boolean effectQualityHalo = true;
+    public boolean effectPriceSparkles = true;
+    public boolean effectPriceGlow = true;
+    public boolean effectSizeScaling = true;
+    public boolean effectMetallicHighlight = true;
+    public boolean effectTreasureFragments = true;
+
+    // Render colors are editable hexadecimal RGB values.
+    public String effectSilverColor = "#C8D2DF";
+    public String effectGoldColor = "#FFD45A";
+    public String effectPriceColor = "#FFB52E";
+
+    // Geometry and animation properties, in item-local coordinates.
+    public double effectAuraRadius = 0.72;
+    public double effectAuraWidth = 0.10;
+    public double effectAuraOpacity = 0.38;
+    public double effectHaloRadius = 0.66;
+    public double effectHaloWidth = 0.025;
+    public double effectHaloRotationSpeed = 12.0;
+    public double effectSparkleSize = 0.045;
+    public int effectSparkleCount = 8;
+    public double effectSparkleSpeed = 0.65;
+    public double effectFragmentSize = 0.045;
+    public int effectFragmentCount = 4;
+    public double effectFragmentSpeed = 0.30;
+    public double effectHighlightWidth = 0.045;
+    public double effectHighlightSpeed = 0.8;
+    public double effectSizeMinScale = 0.65;
+    public double effectSizeMaxScale = 1.40;
+
+    // Price thresholds for the six visual tiers: below 10, 10+, 20+, 30+, 40+, 50+.
+    public double effectPriceTier10 = 10.0;
+    public double effectPriceTier20 = 20.0;
+    public double effectPriceTier30 = 30.0;
+    public double effectPriceTier40 = 40.0;
+    public double effectPriceTier50 = 50.0;
+
     public Transform item = new Transform(0.2, 1.0, -0.2, 0.0, 0.0, 130.0, 2.0);
-    /** Independent transform for the in-front holding modes. */
     public Transform frontItem = new Transform(-0.2, 2.0, -0.7, 0.0, 0.0, 0.0, 1.0);
     public Transform info = new Transform(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0);
     public Transform fish = new Transform(0.0, 0.8, 0.0, 0.0, 0.0, 0.0, 1.0);
@@ -89,6 +125,7 @@ public final class HoldFishConfig {
 
     public static void save() {
         try {
+            INSTANCE.sanitize();
             Files.createDirectories(FILE.getParent());
             Files.writeString(FILE, GSON.toJson(INSTANCE));
         } catch (IOException exception) {
@@ -97,19 +134,11 @@ public final class HoldFishConfig {
     }
 
     private static final Set<String> VANILLA_FISH_ITEMS = Set.of(
-            "minecraft:cod",
-            "minecraft:cooked_cod",
-            "minecraft:salmon",
-            "minecraft:cooked_salmon",
-            "minecraft:tropical_fish",
-            "minecraft:pufferfish",
-            "minecraft:cod_bucket",
-            "minecraft:salmon_bucket",
-            "minecraft:tropical_fish_bucket",
-            "minecraft:pufferfish_bucket"
+            "minecraft:cod", "minecraft:cooked_cod", "minecraft:salmon", "minecraft:cooked_salmon",
+            "minecraft:tropical_fish", "minecraft:pufferfish", "minecraft:cod_bucket",
+            "minecraft:salmon_bucket", "minecraft:tropical_fish_bucket", "minecraft:pufferfish_bucket"
     );
 
-    /** Returns true only for the supported vanilla fish item IDs. */
     public boolean isAnimationItem(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return false;
         return VANILLA_FISH_ITEMS.contains(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
@@ -129,10 +158,38 @@ public final class HoldFishConfig {
         maxDistance = clamp(maxDistance, 1.0, 128.0);
         infoMaxWidth = clamp(infoMaxWidth, 40.0, 320.0);
         fishSizeScaleModifier = clamp(fishSizeScaleModifier, 0.0, 0.25);
+        effectAuraRadius = clamp(effectAuraRadius, 0.1, 3.0);
+        effectAuraWidth = clamp(effectAuraWidth, 0.005, 0.5);
+        effectAuraOpacity = clamp(effectAuraOpacity, 0.0, 1.0);
+        effectHaloRadius = clamp(effectHaloRadius, 0.1, 3.0);
+        effectHaloWidth = clamp(effectHaloWidth, 0.003, 0.2);
+        effectHaloRotationSpeed = clamp(effectHaloRotationSpeed, -180.0, 180.0);
+        effectSparkleSize = clamp(effectSparkleSize, 0.005, 0.25);
+        effectSparkleCount = (int) clamp(effectSparkleCount, 0, 24);
+        effectSparkleSpeed = clamp(effectSparkleSpeed, 0.0, 5.0);
+        effectFragmentSize = clamp(effectFragmentSize, 0.005, 0.25);
+        effectFragmentCount = (int) clamp(effectFragmentCount, 0, 16);
+        effectFragmentSpeed = clamp(effectFragmentSpeed, 0.0, 5.0);
+        effectHighlightWidth = clamp(effectHighlightWidth, 0.005, 0.25);
+        effectHighlightSpeed = clamp(effectHighlightSpeed, 0.0, 5.0);
+        effectSizeMinScale = clamp(effectSizeMinScale, 0.1, 2.0);
+        effectSizeMaxScale = clamp(effectSizeMaxScale, effectSizeMinScale, 3.0);
+        effectPriceTier10 = clamp(effectPriceTier10, 0.01, 1000000.0);
+        effectPriceTier20 = clamp(effectPriceTier20, effectPriceTier10, 1000000.0);
+        effectPriceTier30 = clamp(effectPriceTier30, effectPriceTier20, 1000000.0);
+        effectPriceTier40 = clamp(effectPriceTier40, effectPriceTier30, 1000000.0);
+        effectPriceTier50 = clamp(effectPriceTier50, effectPriceTier40, 1000000.0);
+        effectSilverColor = validColor(effectSilverColor, "#C8D2DF");
+        effectGoldColor = validColor(effectGoldColor, "#FFD45A");
+        effectPriceColor = validColor(effectPriceColor, "#FFB52E");
         sanitizeTransform(item, 4.0);
         sanitizeTransform(frontItem, 4.0);
         sanitizeTransform(info, 4.0);
         sanitizeTransform(fish, 8.0);
+    }
+
+    private static String validColor(String value, String fallback) {
+        return value != null && value.matches("#[0-9a-fA-F]{6}") ? value.toUpperCase(java.util.Locale.ROOT) : fallback;
     }
 
     private static void sanitizeTransform(Transform transform, double scaleMax) {
