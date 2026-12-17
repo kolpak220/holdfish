@@ -15,6 +15,7 @@ The current prototype renders a small 3D copy of the player's main-hand item abo
 - Configurable render distance, item position, rotation, and scale.
 - In-game settings screen through Mod Menu and Cloth Config.
 - Settings persist in `config/holdfish.json` and are applied by the renderer without restarting.
+- Inspect the held main-hand item with configurable keybinds: **K** copies its item data and all components to the clipboard; **J** prints the same export to your local chat (not server chat). Both keys can be changed in Options → Controls → Key Binds.
 - Keeps the feature client-side.
 
 ### Multiplayer visibility
