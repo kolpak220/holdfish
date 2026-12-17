@@ -23,9 +23,9 @@ public final class HoldFishConfig {
     public boolean showOtherPlayers = true;
     public boolean showItemIcon = true;
     /** 0 = no pose, 1 = front one hand, 2 = front two hands, 3 = above-head two hands. */
-    public int animationMode = 0;
+    public int animationMode = 1;
     public boolean showInfo = true;
-    public boolean infoOnlyWhileSneaking = false;
+    public boolean infoOnlyWhileSneaking = true;
     public boolean showItemName = true;
     public boolean showCount = true;
     public boolean showCustomName = true;
@@ -33,13 +33,13 @@ public final class HoldFishConfig {
     public boolean showDurability = false;
     public boolean showAllComponents = false;
     /** Whether vanilla player nameplates remain visible while the player holds an item. */
-    public boolean showNickname = true;
+    public boolean showNickname = false;
     public boolean showDebug = false;
     public boolean showAnchor = false;
     public boolean showAxes = false;
     public boolean logRenderInfo = false;
     public boolean scaleFishBySize = true;
-    public double fishSizeScaleModifier = 0.05;
+    public double fishSizeScaleModifier = 0.25;
     public double maxDistance = 32.0;
     /** Maximum rendered width of each information block, in font pixels. */
     public double infoMaxWidth = 120.0;
@@ -47,7 +47,7 @@ public final class HoldFishConfig {
     /** Existing above-head item transform; also used by the no-animation mode. */
     public Transform item = new Transform(0.2, 1.0, -0.2, 0.0, 0.0, 130.0, 2.0);
     /** Independent transform for the in-front holding modes. */
-    public Transform frontItem = new Transform(0.0, 1.25, -0.35, 0.0, 0.0, 0.0, 0.45);
+    public Transform frontItem = new Transform(-0.2, 2.0, -0.7, 0.0, 0.0, 0.0, 1.0);
     public Transform info = new Transform(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0);
     public Transform fish = new Transform(0.0, 0.8, 0.0, 0.0, 0.0, 0.0, 1.0);
 
@@ -64,7 +64,7 @@ public final class HoldFishConfig {
         }
     }
 
-    private static HoldFishConfig defaults() {
+    static HoldFishConfig defaults() {
         return new HoldFishConfig();
     }
 
