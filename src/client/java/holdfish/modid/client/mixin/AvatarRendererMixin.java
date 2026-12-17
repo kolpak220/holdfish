@@ -54,10 +54,10 @@ public abstract class AvatarRendererMixin {
             if (fish != null) {
                 if (config.showItemName) addBlock(blocks, fish.name());
                 if (fish.size() != null) addBlock(blocks, Component.literal(
-                        "Size: " + FishItemData.formatNumber(fish.size()) + " cm"));
-                if (!fish.quality().isBlank()) addBlock(blocks, Component.literal("Quality: " + fish.quality()));
+                        Component.translatable("holdfish.info.size", FishItemData.formatNumber(fish.size()))));
+                if (!fish.quality().isBlank()) addBlock(blocks, Component.literal(Component.translatable("holdfish.info.quality", fish.quality())));
                 if (fish.price() != null) addBlock(blocks, Component.literal(
-                        "Price: " + FishItemData.formatNumber(fish.price())));
+                        Component.translatable("holdfish.info.price", FishItemData.formatNumber(fish.price()))));
             } else if (config.showItemName) {
                 Component itemName = config.showCustomName || heldStack.get(DataComponents.CUSTOM_NAME) == null
                         ? heldStack.getHoverName()
@@ -73,9 +73,9 @@ public abstract class AvatarRendererMixin {
             if (config.showEnchantments) addFilteredComponentBlock(blocks, componentDump, "enchant");
             if (config.showDurability) addFilteredComponentBlock(blocks, componentDump, "damage", "durability");
             if (config.showAllComponents) addBlock(blocks, Component.literal(componentDump));
-            if (config.showDebug) addBlock(blocks, Component.literal("DEBUG item=" + heldStack.getItem()));
-            if (config.showAnchor) addBlock(blocks, Component.literal("[ANCHOR]"));
-            if (config.showAxes) addBlock(blocks, Component.literal("[X / Y / Z]"));
+            if (config.showDebug) addBlock(blocks, Component.translatable("holdfish.info.debug_item", heldStack.getItem()));
+            if (config.showAnchor) addBlock(blocks, Component.translatable("holdfish.info.anchor"));
+            if (config.showAxes) addBlock(blocks, Component.translatable("holdfish.info.axes"));
 
             if (!blocks.isEmpty()) {
                 Vec3 attachment = state.nameTagAttachment != null
