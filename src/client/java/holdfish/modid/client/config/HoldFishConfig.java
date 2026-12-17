@@ -27,6 +27,8 @@ public final class HoldFishConfig {
     public int animationMode = 0;
     /** Comma- or newline-separated registry IDs allowed to use the holding pose. */
     public String animationItemPool = "*";
+    /** Distinguishes a user-selected pool from the legacy cod-only default during migration. */
+    public boolean animationItemPoolCustomized = false;
     /** Require CustomFishing metadata so ordinary cod items do not trigger fish poses. */
     public boolean requireFishMetadata = true;
     public boolean showInfo = true;
@@ -149,6 +151,9 @@ public final class HoldFishConfig {
         animationMode = Math.max(0, Math.min(3, animationMode));
         if (animationItemPool == null) animationItemPool = "*";
         animationItemPool = animationItemPool.trim();
+        if (!animationItemPoolCustomized && animationItemPool.equals("minecraft:cod")) {
+            animationItemPool = "*";
+        }
         if (item == null) item = defaults().item;
         if (frontItem == null) frontItem = defaults().frontItem;
         if (info == null) info = defaults().info;
