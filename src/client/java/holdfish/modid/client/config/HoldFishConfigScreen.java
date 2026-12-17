@@ -23,16 +23,13 @@ public final class HoldFishConfigScreen {
         display.addEntry(entries.startIntField(Component.literal("Holding mode (0=None, 1=Front one hand, 2=Front two hands, 3=Above head two hands)"), config.animationMode)
                 .setDefaultValue(0).setMin(0).setMax(3)
                 .setSaveConsumer(v -> config.animationMode = v).build());
-        display.addEntry(entries.startStrField(Component.literal("Animation item pool (comma/newline-separated IDs)"), config.animationItemPool)
-                .setDefaultValue("*")
-                .setSaveConsumer(v -> config.animationItemPool = v).build());
         display.addEntry(entries.startBooleanToggle(Component.literal("Require fish metadata (CustomFishing)"), config.requireFishMetadata)
                 .setDefaultValue(true).setSaveConsumer(v -> config.requireFishMetadata = v).build());
         display.addEntry(entries.startTextDescription(Component.literal(
-                "Default pool: * (all recognized fish). With fish metadata required, every item containing CustomFishing data can trigger the arm pose, regardless of its Minecraft base item. Replace * with specific registry IDs to narrow the pool."
+                "The default pool includes all recognized fish. Press K and open Animation item pool to search the item registry and add or remove specific item IDs."
         )).build());
         display.addEntry(entries.startTextDescription(Component.literal(
-                "Full config backup: press F8 to export all settings to config/holdfish-export.json; press F9 to import that file. You can rebind both keys in Controls."
+                "Configuration export/import and held-item component copying are available from the HoldFish menu on K."
         )).build());
         display.addEntry(entries.startDoubleField(Component.literal("Maximum distance"), config.maxDistance)
                 .setDefaultValue(32.0).setMin(1.0).setMax(128.0)
