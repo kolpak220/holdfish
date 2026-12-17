@@ -26,7 +26,7 @@ public final class HoldFishConfig {
     /** 0 = no pose, 1 = front one hand, 2 = front two hands, 3 = above-head two hands. */
     public int animationMode = 0;
     /** Comma- or newline-separated registry IDs allowed to use the holding pose. */
-    public String animationItemPool = "minecraft:cod";
+    public String animationItemPool = "*";
     /** Require CustomFishing metadata so ordinary cod items do not trigger fish poses. */
     public boolean requireFishMetadata = true;
     public boolean showInfo = true;
@@ -133,7 +133,7 @@ public final class HoldFishConfig {
     public boolean isAnimationItem(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return false;
         String itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-        boolean allowed = java.util.Arrays.stream(animationItemPool.split("[,\\r\\n]+"))
+        boolean allowed = animationItemPool.equals("*") || java.util.Arrays.stream(animationItemPool.split("[,\\r\\n]+"))
                 .map(String::trim)
                 .filter(value -> !value.isEmpty())
                 .anyMatch(itemId::equals);
@@ -147,7 +147,7 @@ public final class HoldFishConfig {
 
     private void sanitize() {
         animationMode = Math.max(0, Math.min(3, animationMode));
-        if (animationItemPool == null) animationItemPool = "minecraft:cod";
+        if (animationItemPool == null || animationItemPool.isBlank()) animationItemPool = "*";
         animationItemPool = animationItemPool.trim();
         if (item == null) item = defaults().item;
         if (frontItem == null) frontItem = defaults().frontItem;
