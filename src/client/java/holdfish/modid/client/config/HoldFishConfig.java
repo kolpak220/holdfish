@@ -31,6 +31,8 @@ public final class HoldFishConfig {
     public boolean showAnchor = false;
     public boolean showAxes = false;
     public boolean logRenderInfo = false;
+    public boolean scaleFishBySize = true;
+    public double fishSizeScaleModifier = 0.05;
     public double maxDistance = 32.0;
     /** Maximum rendered width of each information block, in font pixels. */
     public double infoMaxWidth = 120.0;
@@ -95,6 +97,7 @@ public final class HoldFishConfig {
         if (fish == null) fish = defaults().fish;
         maxDistance = clamp(maxDistance, 1.0, 128.0);
         infoMaxWidth = clamp(infoMaxWidth, 40.0, 320.0);
+        fishSizeScaleModifier = clamp(fishSizeScaleModifier, 0.0, 0.25);
         sanitizeTransform(item, 4.0);
         sanitizeTransform(info, 4.0);
         sanitizeTransform(fish, 8.0);
