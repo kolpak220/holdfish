@@ -60,8 +60,6 @@ public final class HoldFishKeyBindings {
     }
 
     public static void feedback(Minecraft client, String message) {
-        if (client.gui != null && client.gui.getGui() != null) {
-            client.gui.hud.setOverlayMessage(Component.literal("HoldFish: " + message), true);
-        }
+        client.gui.hud.setOverlayMessage(Component.literal("HoldFish: " + message), true);
     }
 }
