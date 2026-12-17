@@ -23,7 +23,7 @@ public abstract class PlayerModelMixin {
         if (!config.enabled || config.animationMode == 0 || state.isInvisible) return;
 
         ItemStack held = state.getMainHandItemStack();
-        if (held.isEmpty()) return;
+        if (!config.isAnimationItem(held)) return;
 
         HumanoidModel<?> model = (HumanoidModel<?>)(Object)this;
 
