@@ -79,6 +79,10 @@ public final class HoldFishTestItemScreen extends Screen {
             HoldFishKeyBindings.feedback(this.minecraft, "Join a world or server first.");
             return;
         }
+        if (this.minecraft.player.connection.getCommands().getRoot().getChild("give") == null) {
+            HoldFishKeyBindings.feedback(this.minecraft, "This server does not expose /give. OP or cheats are required.");
+            return;
+        }
 
         String id = fishId.getValue().trim();
         if (!id.matches("[a-zA-Z0-9_.:-]{1,128}")) {
