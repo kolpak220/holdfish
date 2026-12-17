@@ -97,7 +97,7 @@ public final class HoldFishTestItemScreen extends Screen {
             return;
         }
 
-        String qualityValue = quality.getValue().trim().replace("\\", "").replace("\"", "");
+        String qualityValue = quality.getValue().trim().replace("\\", "").replace("\"", "").replace("'", "");
         if (qualityValue.length() > 64) qualityValue = qualityValue.substring(0, 64);
         String displayName = id + (qualityValue.isBlank() ? "" : " (" + qualityValue + ")");
         String escapedName = displayName.replace("\\", "\\\\").replace("\"", "\\\"");
