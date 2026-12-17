@@ -83,15 +83,12 @@ public final class InventoryFishCounterHud {
                 : Component.literal(fish == null || fish.quality().isBlank() ? "Обычное" : fish.quality());
         int qualityWidth = Math.max(1, panelWidth - 59);
         var qualityLines = minecraft.font.split(quality, qualityWidth);
-        int panelHeight = 60 + Math.max(0, qualityLines.size() - 1) * 10;
+        int qualityLineHeight = minecraft.font.lineHeight;
+        // Reserve a full line plus bottom padding so the final wrapped quality
+        // line is never clipped by the screen edge or the inspect layout.
+        int panelHeight = 55 + qualityLines.size() * qualityLineHeight + 6;
         int x = isRight(config) ? graphics.guiWidth() - MARGIN - panelWidth : MARGIN;
         int y = isBottom(config) ? graphics.guiHeight() - MARGIN - panelHeight : MARGIN;
-
-        graphics.fill(x, y, x + panelWidth, y + panelHeight, 0xC910141B);
-        graphics.fill(x, y, x + panelWidth, y + 1, 0xFFE0B34F);
-        graphics.fill(x, y + panelHeight - 1, x + panelWidth, y + panelHeight, 0xFF80602D);
-        graphics.fill(x, y, x + 1, y + panelHeight, 0xFF80602D);
-        graphics.fill(x + panelWidth - 1, y, x + panelWidth, y + panelHeight, 0xFF80602D);
 
         int iconX = x + 8;
         int iconY = y + 22;
@@ -112,8 +109,8 @@ public final class InventoryFishCounterHud {
         graphics.text(minecraft.font, "Размер: " + size,
                 textX, y + 37, 0xFFE5E7EB, true);
         for (int i = 0; i < qualityLines.size(); i++) {
-            graphics.text(minecraft.font, qualityLines.get(i), textX, y + 51 + i * 10,
-                    qualityColor(fish), true);
+            graphics.text(minecraft.font, qualityLines.get(i), textX,
+                    y + 51 + i * qualityLineHeight, qualityColor(fish), true);
         }
     }
 
