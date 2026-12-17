@@ -20,7 +20,7 @@ public abstract class ItemInHandLayerMixin {
         if (!(state instanceof AvatarRenderState avatarState)) return;
 
         HoldFishConfig config = HoldFishConfig.get();
-        if (config.enabled && config.showItemIcon && !avatarState.getMainHandItemStack().isEmpty()) {
+        if (config.enabled && config.showItemIcon && config.isAnimationItem(avatarState.getMainHandItemStack())) {
             callbackInfo.cancel();
         }
     }
