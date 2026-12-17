@@ -24,53 +24,60 @@ import java.util.List;
 @Mixin(AvatarRenderer.class)
 public abstract class AvatarRendererMixin {
     /**
-     * Submit HoldFish information before vanilla's name display. When nickname display is
-     * disabled, cancel only the vanilla name display for players currently holding an item.
+     * Submit HoldFish information only for supported vanilla fish items. Other held items
+     * retain vanilla nameplates and never get fish metadata/debug labels from this mod.
      */
     @Inject(method = "submitNameDisplay", at = @At("HEAD"), cancellable = true)
     private void holdfish$submitHeldItemLabel(AvatarRenderState state, PoseStack poseStack,
             SubmitNodeCollector submitNodeCollector, CameraRenderState camera, CallbackInfo callbackInfo) {
         HoldFishConfig config = HoldFishConfig.get();
         ItemStack heldStack = state.getMainHandItemStack();
-        boolean holdingItem = !heldStack.isEmpty();
 
-        if (!config.enabled || !holdingItem || state.isInvisible
+        if (!config.enabled || !config.isAnimationItem(heldStack) || state.isInvisible
                 || state.distanceToCameraSq > config.maxDistance * config.maxDistance) {
             return;
         }
 
+        boolean sneaking = state.isCrouching;
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player != null && state.id == minecraft.player.getId()) {
+            // Use the live local-player state; its render-state crouch flag can lag during
+            // the first-person/local-player extraction path.
+            sneaking = minecraft.player.isCrouching();
+        }
+
         boolean showInformationNow = config.showInfo
-                && (!config.infoOnlyWhileSneaking || state.isCrouching);
+                && (!config.infoOnlyWhileSneaking || sneaking);
         if (showInformationNow) {
-            List<String> blocks = new ArrayList<>();
+            List<Component> blocks = new ArrayList<>();
             FishItemData fish = FishItemData.from(heldStack);
             if (fish != null) {
                 if (config.showItemName) addBlock(blocks, fish.name());
-                if (fish.size() != null) addBlock(blocks, "Size: " + FishItemData.formatNumber(fish.size()) + " cm");
-                if (!fish.quality().isBlank()) addBlock(blocks, "Quality: " + fish.quality());
-                if (fish.price() != null) addBlock(blocks, "Price: " + FishItemData.formatNumber(fish.price()));
+                if (fish.size() != null) addBlock(blocks, Component.literal(
+                        "Size: " + FishItemData.formatNumber(fish.size()) + " cm"));
+                if (!fish.quality().isBlank()) addBlock(blocks, Component.literal("Quality: " + fish.quality()));
+                if (fish.price() != null) addBlock(blocks, Component.literal(
+                        "Price: " + FishItemData.formatNumber(fish.price())));
             } else if (config.showItemName) {
-                String itemName = config.showCustomName || heldStack.get(DataComponents.CUSTOM_NAME) == null
-                        ? heldStack.getHoverName().getString()
-                        : heldStack.getItem().getName(heldStack).getString();
+                Component itemName = config.showCustomName || heldStack.get(DataComponents.CUSTOM_NAME) == null
+                        ? heldStack.getHoverName()
+                        : heldStack.getItem().getName(heldStack);
                 addBlock(blocks, itemName);
             }
 
             if (config.showCount && heldStack.getCount() > 1) {
-                addBlock(blocks, "×" + heldStack.getCount());
+                addBlock(blocks, Component.literal("×" + heldStack.getCount()));
             }
 
             String componentDump = heldStack.getComponents().toString();
             if (config.showEnchantments) addFilteredComponentBlock(blocks, componentDump, "enchant");
             if (config.showDurability) addFilteredComponentBlock(blocks, componentDump, "damage", "durability");
-            if (config.showAllComponents) addBlock(blocks, componentDump);
-            if (config.showDebug) addBlock(blocks, "DEBUG item=" + heldStack.getItem());
-            if (config.showAnchor) addBlock(blocks, "[ANCHOR]");
-            if (config.showAxes) addBlock(blocks, "[X / Y / Z]");
+            if (config.showAllComponents) addBlock(blocks, Component.literal(componentDump));
+            if (config.showDebug) addBlock(blocks, Component.literal("DEBUG item=" + heldStack.getItem()));
+            if (config.showAnchor) addBlock(blocks, Component.literal("[ANCHOR]"));
+            if (config.showAxes) addBlock(blocks, Component.literal("[X / Y / Z]"));
 
             if (!blocks.isEmpty()) {
-                // Use the same extracted name-tag attachment for local and remote players.
-                // Stack upward from the base so long labels never descend through the item/floor.
                 Vec3 attachment = state.nameTagAttachment != null
                         ? state.nameTagAttachment
                         : new Vec3(0.0, state.boundingBoxHeight + 0.5, 0.0);
@@ -83,12 +90,22 @@ public abstract class AvatarRendererMixin {
                 double verticalOffset = 0.0;
 
                 poseStack.pushPose();
-                for (String block : blocks) {
-                    List<String> lines = wrapText(block, font, maxWidth);
-                    for (String line : lines) {
-                        Vec3 lineAttachment = attachment.add(0.0, verticalOffset, 0.0);
+                for (Component block : blocks) {
+                    // Font.splitIgnoringLanguage retains per-run styles; rebuild each visual
+                    // line as a literal component only for the plain-text blocks. For the
+                    // styled item name, keep the original component intact to preserve colors.
+                    if (block == (fish == null ? null : fish.name())) {
                         submitNodeCollector.submitNameTag(
-                                poseStack, lineAttachment, 0, Component.literal(line),
+                                poseStack, attachment.add(0.0, verticalOffset, 0.0), 0, block,
+                                false, state.lightCoords, camera
+                        );
+                        verticalOffset += lineStep + blockGap;
+                        continue;
+                    }
+                    List<String> lines = wrapText(block.getString(), font, maxWidth);
+                    for (String line : lines) {
+                        submitNodeCollector.submitNameTag(
+                                poseStack, attachment.add(0.0, verticalOffset, 0.0), 0, Component.literal(line),
                                 false, state.lightCoords, camera
                         );
                         verticalOffset += lineStep;
@@ -102,11 +119,15 @@ public abstract class AvatarRendererMixin {
         if (!config.showNickname) callbackInfo.cancel();
     }
 
-    private static void addBlock(List<String> blocks, String value) {
-        if (value != null && !value.isBlank()) blocks.add(value.trim());
+    private static void addBlock(List<Component> blocks, Component value) {
+        if (value != null && !value.getString().isBlank()) blocks.add(value);
     }
 
-    private static void addFilteredComponentBlock(List<String> blocks, String componentDump, String... filters) {
+    private static void addBlock(List<Component> blocks, String value) {
+        if (value != null && !value.isBlank()) blocks.add(Component.literal(value.trim()));
+    }
+
+    private static void addFilteredComponentBlock(List<Component> blocks, String componentDump, String... filters) {
         String lower = componentDump.toLowerCase(java.util.Locale.ROOT);
         for (String filter : filters) {
             int index = lower.indexOf(filter);
