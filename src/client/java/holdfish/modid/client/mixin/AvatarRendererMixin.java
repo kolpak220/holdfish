@@ -15,16 +15,15 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Submits a separate item label during the player's name-display render pass.
- * This is intentionally done here rather than changing state.nameTag during
- * extraction, because vanilla extracts name-tag data after renderer state
- * extraction and can overwrite that field.
+ * Submits the held-item label as part of the player's render pass.
+ * Doing this in submit (rather than name-display submission) also covers
+ * the local player, whose vanilla nameplate is normally suppressed.
  */
 @Mixin(AvatarRenderer.class)
 public abstract class AvatarRendererMixin {
     private static final double MAX_LABEL_DISTANCE_SQUARED = 32.0 * 32.0;
 
-    @Inject(method = "submitNameDisplay", at = @At("TAIL"))
+    @Inject(method = "submit", at = @At("TAIL"))
     private void holdfish$submitHeldItemLabel(
             AvatarRenderState state,
             PoseStack poseStack,
