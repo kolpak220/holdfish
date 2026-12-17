@@ -35,6 +35,15 @@ public final class HoldFishConfigScreen {
         addBoolean(entries, information, "Show all item components", config.showAllComponents,
                 v -> config.showAllComponents = v, false);
 
+        ConfigCategory fishSettings = builder.getOrCreateCategory(Component.literal("Fish"));
+        addBoolean(entries, fishSettings, "Scale fish according to size", config.scaleFishBySize,
+                v -> config.scaleFishBySize = v, true);
+        addDouble(entries, fishSettings, "Scale change per centimeter", config.fishSizeScaleModifier,
+                0.0, 0.25, v -> config.fishSizeScaleModifier = v);
+        fishSettings.addEntry(entries.startTextDescription(
+                Component.literal("5 cm is the neutral size. Larger fish grow and smaller fish shrink; the result is clamped between 0.5x and 2.5x.")
+        ).build());
+
         addTransform(builder, entries, "Item transform", config.item, 4.0);
         ConfigCategory infoLayout = builder.getOrCreateCategory(Component.literal("Information layout"));
         addDouble(entries, infoLayout, "Maximum block width (pixels)", config.infoMaxWidth, 40, 320, v -> config.infoMaxWidth = v);
