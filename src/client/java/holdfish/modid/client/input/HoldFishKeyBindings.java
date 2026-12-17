@@ -24,7 +24,9 @@ public final class HoldFishKeyBindings {
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (OPEN_MENU.consumeClick()) {
-                client.gui.setScreen(new HoldFishMenuScreen(client.gui.screen()));
+                if (client.player != null && client.gui.screen() == null) {
+                    client.gui.setScreen(new HoldFishMenuScreen(null));
+                }
             }
         });
     }
