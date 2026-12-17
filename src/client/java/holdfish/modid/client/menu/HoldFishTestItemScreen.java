@@ -99,7 +99,7 @@ public final class HoldFishTestItemScreen extends Screen {
         String escapedName = displayName.replace("\\", "\\\\").replace("\"", "\\\"");
         String command = "give @s minecraft:cod[minecraft:custom_data={CustomFishing:{id:\"" + id
                 + "\",size:" + sizeValue + "f},Price:" + priceValue
-                + "d},minecraft:custom_name='{\\"text\\":\\"" + escapedName + "\\"}'] 1";
+                + "d},minecraft:custom_name='{\"text\":\"" + escapedName + "\"}'] 1";
 
         this.minecraft.player.connection.sendCommand(command);
         HoldFishKeyBindings.feedback(this.minecraft,
