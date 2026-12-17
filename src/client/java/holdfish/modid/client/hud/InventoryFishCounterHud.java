@@ -81,7 +81,7 @@ public final class InventoryFishCounterHud {
         Component quality = fish != null && !fish.qualityDisplay().getString().isBlank()
                 ? fish.qualityDisplay()
                 : Component.literal(fish == null || fish.quality().isBlank() ? "Обычное" : fish.quality());
-        int qualityWidth = Math.max(1, panelWidth - 59);
+        int qualityWidth = Math.max(1, panelWidth - 46);
         var qualityLines = minecraft.font.split(quality, qualityWidth);
         int qualityLineHeight = minecraft.font.lineHeight;
         // Reserve a full line plus bottom padding so the final wrapped quality
@@ -96,7 +96,7 @@ public final class InventoryFishCounterHud {
         // rather than faking a 3D turn by squashing a 2D icon.
         graphics.item(held.copyWithCount(1), iconX, iconY);
 
-        int textX = x + 51;
+        int textX = x + 38;
         Component displayName = fish == null || fish.name() == null ? held.getHoverName() : fish.name();
         graphics.text(minecraft.font, displayName, textX, y + 7, 0xFFFFFFFF, true);
 
