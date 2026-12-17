@@ -36,7 +36,9 @@ public final class HoldFishConfigScreen {
                 v -> config.showAllComponents = v, false);
 
         addTransform(builder, entries, "Item transform", config.item, 4.0);
-        ConfigCategory infoLayout = builder.getOrCreateCategory(Component.literal("Information layout"));\n        addDouble(entries, infoLayout, "Maximum block width (pixels)", config.infoMaxWidth, 40, 320, v -> config.infoMaxWidth = v);\n        addPosition(builder, entries, "Information position", config.info);
+        ConfigCategory infoLayout = builder.getOrCreateCategory(Component.literal("Information layout"));
+        addDouble(entries, infoLayout, "Maximum block width (pixels)", config.infoMaxWidth, 40, 320, v -> config.infoMaxWidth = v);
+        addPosition(builder, entries, "Information position", config.info);
         addTransform(builder, entries, "Fish transform (future)", config.fish, 8.0);
 
         ConfigCategory debug = builder.getOrCreateCategory(Component.literal("Debug"));
