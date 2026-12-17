@@ -12,7 +12,7 @@ public class HoldFishClient implements ClientModInitializer {
     public void onInitializeClient() {
         LivingEntityRenderLayerRegistrationCallback.EVENT.register(
                 (entityType, entityRenderer, registrationHelper, context) -> {
-                    if (entityType == EntityTypes.PLAYER && entityRenderer instanceof AvatarRenderer<?, ?> avatarRenderer) {
+                    if (entityType == EntityTypes.PLAYER && entityRenderer instanceof AvatarRenderer<?> avatarRenderer) {
                         registrationHelper.register(new HeldItemDisplayLayer(avatarRenderer));
                     }
                 }
