@@ -36,11 +36,13 @@ public final class FishEffectsRenderer {
             sizeScale = lerp(config.effectSizeMinScale, config.effectSizeMaxScale, normalized);
         }
 
+        // Capture the computed scale in an effectively-final value for the geometry callback.
+        final double effectScale = sizeScale;
         double time = System.nanoTime() / 1_000_000_000.0;
-        double auraRadius = config.effectAuraRadius * sizeScale;
-        double auraWidth = config.effectAuraWidth * sizeScale;
-        double haloRadius = config.effectHaloRadius * sizeScale;
-        double haloWidth = config.effectHaloWidth * sizeScale;
+        double auraRadius = config.effectAuraRadius * effectScale;
+        double auraWidth = config.effectAuraWidth * effectScale;
+        double haloRadius = config.effectHaloRadius * effectScale;
+        double haloWidth = config.effectHaloWidth * effectScale;
         double haloAngle = time * Math.toRadians(config.effectHaloRotationSpeed);
 
         int sparkleCount = config.effectPriceSparkles
@@ -102,7 +104,7 @@ public final class FishEffectsRenderer {
                 double z = Math.sin(phase * 0.77 + i * 2.4) * haloRadius * 0.58;
                 double pulse = 0.52 + 0.48 * Math.sin(time * 3.0 + i * 1.7);
                 emitGlint3D(buffer, pose, x, y, z,
-                        config.effectSparkleSize * sizeScale * (0.7 + pulse * 0.55),
+                        config.effectSparkleSize * effectScale * (0.7 + pulse * 0.55),
                         priceColor, (float) (0.48 + pulse * 0.48));
             }
 
@@ -114,14 +116,14 @@ public final class FishEffectsRenderer {
                 double y = Math.sin(phase * 0.83 + i) * radius * 0.70;
                 double z = Math.sin(phase * 1.21 + i * 1.9) * radius * 0.65;
                 emitGlint3D(buffer, pose, x, y, z,
-                        config.effectFragmentSize * sizeScale, priceColor, 0.92f);
+                        config.effectFragmentSize * effectScale, priceColor, 0.92f);
             }
 
             // Metallic glint is a narrow 3D sweep through the item, not a flat screen-facing quad.
             if (drawHighlight) {
                 double sweep = (time * config.effectHighlightSpeed % 2.0) - 1.0;
                 emitGlint3D(buffer, pose, sweep * 0.42, 0.0, -0.12,
-                        config.effectHighlightWidth * sizeScale * 1.8, qualityColor, 0.42f);
+                        config.effectHighlightWidth * effectScale * 1.8, qualityColor, 0.42f);
             }
         });
     }
