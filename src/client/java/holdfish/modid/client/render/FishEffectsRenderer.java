@@ -77,11 +77,6 @@ public final class FishEffectsRenderer {
         });
     }
 
-    private static int chipCountForTier(int tier, int configuredMaximum) {
-        int[] counts = {0, 8, 14, 22, 30, 38, 48};
-        return Math.min(Math.max(0, configuredMaximum), counts[Math.min(6, tier)]);
-    }
-
     private static void emitVoxelChip(VertexConsumer buffer, PoseStack.Pose pose,
             double cx, double cy, double cz, double sx, double sy, double sz,
             double rx, double ry, double rz, int baseColor, int qualityColor,
