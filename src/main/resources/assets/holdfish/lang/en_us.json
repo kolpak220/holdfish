@@ -59,7 +59,7 @@
   "holdfish.test.randomize": "Randomize properties",
   "holdfish.test.give": "Give myself test fish",
   "holdfish.test.permission_note": "Uses minecraft:cod + CustomFishing metadata. Server permissions apply.",
-  "holdfish.message.prefix": "HoldFish: {0}",
+  "holdfish.message.prefix": "HoldFish: %s",
   "holdfish.message.copied_components": "Held item components copied to clipboard.",
   "holdfish.message.hold_item_first": "Hold an item in your main hand first.",
   "holdfish.message.join_world": "Join a world or server first.",
@@ -67,10 +67,10 @@
   "holdfish.message.invalid_fish_id": "Fish ID contains unsupported characters.",
   "holdfish.message.invalid_size_price": "Size and price must be positive numbers.",
   "holdfish.message.test_item_sent": "Test item command sent. The server must allow /give (OP or cheats enabled).",
-  "holdfish.info.size": "Size: {0} cm",
-  "holdfish.info.quality": "Quality: {0}",
-  "holdfish.info.price": "Price: {0}",
-  "holdfish.info.debug_item": "DEBUG item={0}",
+  "holdfish.info.size": "Size: %s cm",
+  "holdfish.info.quality": "Quality: %s",
+  "holdfish.info.price": "Price: %s",
+  "holdfish.info.debug_item": "DEBUG item=%s",
   "holdfish.info.anchor": "[ANCHOR]",
   "holdfish.info.axes": "[X / Y / Z]"
 }
