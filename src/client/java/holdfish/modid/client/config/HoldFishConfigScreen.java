@@ -20,10 +20,6 @@ public final class HoldFishConfigScreen {
         ConfigCategory display = builder.getOrCreateCategory(Component.literal("Display"));
         display.addEntry(entries.startBooleanToggle(Component.literal("Enable HoldFish"), config.enabled)
                 .setDefaultValue(true).setSaveConsumer(v -> config.enabled = v).build());
-        display.addEntry(entries.startBooleanToggle(Component.literal("Show above yourself"), config.showLocalPlayer)
-                .setDefaultValue(true).setSaveConsumer(v -> config.showLocalPlayer = v).build());
-        display.addEntry(entries.startBooleanToggle(Component.literal("Show above other players"), config.showOtherPlayers)
-                .setDefaultValue(true).setSaveConsumer(v -> config.showOtherPlayers = v).build());
         display.addEntry(entries.startBooleanToggle(Component.literal("Show item icon"), config.showItemIcon)
                 .setDefaultValue(true).setSaveConsumer(v -> config.showItemIcon = v).build());
         display.addEntry(entries.startDoubleField(Component.literal("Maximum distance"), config.maxDistance)
@@ -35,27 +31,9 @@ public final class HoldFishConfigScreen {
                 .setDefaultValue(true).setSaveConsumer(v -> config.showItemName = v).build());
         information.addEntry(entries.startBooleanToggle(Component.literal("Show stack count"), config.showCount)
                 .setDefaultValue(true).setSaveConsumer(v -> config.showCount = v).build());
-        information.addEntry(entries.startBooleanToggle(Component.literal("Prefer custom item name"), config.showCustomName)
-                .setDefaultValue(true).setSaveConsumer(v -> config.showCustomName = v).build());
-        information.addEntry(entries.startBooleanToggle(Component.literal("Show enchantments"), config.showEnchantments)
-                .setDefaultValue(false).setSaveConsumer(v -> config.showEnchantments = v).build());
-        information.addEntry(entries.startBooleanToggle(Component.literal("Show durability"), config.showDurability)
-                .setDefaultValue(false).setSaveConsumer(v -> config.showDurability = v).build());
-        information.addEntry(entries.startBooleanToggle(Component.literal("Show player nickname"), config.showNickname)
-                .setDefaultValue(false).setSaveConsumer(v -> config.showNickname = v).build());
 
         addTransform(builder, entries, "Item transform", config.item, 4.0);
         addTransform(builder, entries, "Fish transform (future)", config.fish, 8.0);
-
-        ConfigCategory debug = builder.getOrCreateCategory(Component.literal("Debug"));
-        debug.addEntry(entries.startBooleanToggle(Component.literal("Enable debug overlay"), config.showDebug)
-                .setDefaultValue(false).setSaveConsumer(v -> config.showDebug = v).build());
-        debug.addEntry(entries.startBooleanToggle(Component.literal("Show render anchor"), config.showAnchor)
-                .setDefaultValue(false).setSaveConsumer(v -> config.showAnchor = v).build());
-        debug.addEntry(entries.startBooleanToggle(Component.literal("Show position axes"), config.showAxes)
-                .setDefaultValue(false).setSaveConsumer(v -> config.showAxes = v).build());
-        debug.addEntry(entries.startBooleanToggle(Component.literal("Log render information"), config.logRenderInfo)
-                .setDefaultValue(false).setSaveConsumer(v -> config.logRenderInfo = v).build());
 
         return builder.build();
     }
