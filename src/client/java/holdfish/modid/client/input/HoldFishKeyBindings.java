@@ -50,12 +50,12 @@ public final class HoldFishKeyBindings {
             return null;
         }
         DataComponentMap components = stack.getComponents();
-        return "=== HoldFish item export ===\\n"
-                + "Item: " + stack.getItem() + "\\n"
-                + "Stack count: " + stack.getCount() + "\\n"
-                + "Rarity: " + stack.getRarity() + "\\n"
-                + "Max stack size: " + stack.getMaxStackSize() + "\\n"
-                + "Components (" + components.size() + "):\\n"
+        return "=== HoldFish item export ===\n"
+                + "Item: " + stack.getItem() + "\n"
+                + "Stack count: " + stack.getCount() + "\n"
+                + "Rarity: " + stack.getRarity() + "\n"
+                + "Max stack size: " + stack.getMaxStackSize() + "\n"
+                + "Components (" + components.size() + "):\n"
                 + components;
     }
 
