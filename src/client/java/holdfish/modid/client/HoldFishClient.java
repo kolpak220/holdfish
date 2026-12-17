@@ -1,10 +1,21 @@
 package holdfish.modid.client;
 
+import holdfish.modid.client.render.HeldItemDisplayLayer;
+
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.world.entity.EntityTypes;
 
 public class HoldFishClient implements ClientModInitializer {
-	@Override
-	public void onInitializeClient() {
-		// This entrypoint is suitable for setting up client-specific logic, such as rendering.
-	}
+    @Override
+    public void onInitializeClient() {
+        LivingEntityRenderLayerRegistrationCallback.EVENT.register(
+                (entityType, entityRenderer, registrationHelper, context) -> {
+                    if (entityType == EntityTypes.PLAYER && entityRenderer instanceof AvatarRenderer<?, ?> avatarRenderer) {
+                        registrationHelper.register(new HeldItemDisplayLayer(avatarRenderer));
+                    }
+                }
+        );
+    }
 }
