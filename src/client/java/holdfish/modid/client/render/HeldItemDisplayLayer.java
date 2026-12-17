@@ -2,6 +2,7 @@ package holdfish.modid.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import holdfish.modid.client.config.HoldFishConfig;
+import holdfish.modid.client.fish.FishItemData;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -29,12 +30,17 @@ public final class HeldItemDisplayLayer extends RenderLayer<AvatarRenderState, P
         }
 
         HoldFishConfig.Transform transform = config.item;
+        FishItemData fish = FishItemData.from(heldStack);
+        double fishScale = fish == null ? 1.0
+                : fish.scaleMultiplier(config.scaleFishBySize, config.fishSizeScaleModifier);
+        float finalScale = (float) (transform.scale * fishScale);
+
         poseStack.pushPose();
         poseStack.translate(transform.x, -state.boundingBoxHeight + transform.y, transform.z);
         poseStack.mulPose(new Matrix4f().rotation(com.mojang.math.Axis.XP.rotationDegrees((float) transform.rotationX)));
         poseStack.mulPose(new Matrix4f().rotation(com.mojang.math.Axis.YP.rotationDegrees((float) transform.rotationY)));
         poseStack.mulPose(new Matrix4f().rotation(com.mojang.math.Axis.ZP.rotationDegrees((float) transform.rotationZ)));
-        poseStack.scale((float) transform.scale, (float) transform.scale, (float) transform.scale);
+        poseStack.scale(finalScale, finalScale, finalScale);
 
         state.getMainHandItemState().submit(
                 poseStack, nodeCollector, light, OverlayTexture.NO_OVERLAY, state.outlineColor
