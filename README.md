@@ -6,14 +6,16 @@ The mod renders a small 3D copy of the player's main-hand item and displays its 
 
 ## Current features
 
-- Renders the player's **main-hand item** as a floating 3D item above their head.
+- Renders the player's **main-hand item** using configurable no-pose, front-hold, or above-head presentation modes.
+- Includes vanilla arm poses for front one-hand, front two-hand, and above-head two-hand holding; the existing Minecraft item renderer is reused.
 - Displays item names and stack counts.
 - Recognizes fishing items using `minecraft:custom_data.CustomFishing` and displays fish name, size, quality, and price.
 - Scales recognized fish according to their `CustomFishing.size` component, with a toggle and configurable scale modifier.
 - Stacks information text upward to keep larger labels clear of the held item and ground.
 - Includes the local player as well as other players.
 - Uses equipment state synchronized by Minecraft; no custom networking is currently needed.
-- Configurable render distance, item position, rotation, scale, and information layout.
+- Configurable render distance, separate above-head/front item transforms, rotation, scale, and information layout.
+- Custom information has a master toggle, configurable position, and an Always / Only while sneaking visibility setting.
 - In-game settings screen through Mod Menu and Cloth Config.
 - Settings persist in `config/holdfish.json` and are applied by the renderer without restarting.
 - Inspect the held main-hand item with configurable keybinds: **K** copies its item data and all components to the clipboard; **J** prints the same export to your local chat (not server chat).
