@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
  */
 public final class FishEffectsRenderer {
     private static final double TAU = Math.PI * 2.0;
-    private static final double CHIP_LIFETIME = 2.35;
+    private static final double CHIP_LIFETIME = 2.15;
 
     private FishEffectsRenderer() {}
 
@@ -50,55 +50,35 @@ public final class FishEffectsRenderer {
 
         collector.submitCustomGeometry(poseStack, RenderTypes.lightning(), (pose, buffer) -> {
             for (int i = 0; i < chipCount; i++) {
-                long chipSeed = mix64(seed + i * 0x9E3779B97F4A7C15L);
-                double r0 = random01(chipSeed);
-                double r1 = random01(chipSeed + 1);
-                double r2 = random01(chipSeed + 2);
-                double r3 = random01(chipSeed + 3);
-                double r4 = random01(chipSeed + 4);
-                double r5 = random01(chipSeed + 5);
-                double r6 = random01(chipSeed + 6);
-                double r7 = random01(chipSeed + 7);
-
-                // Each chip has an independent launch point, velocity, spin and respawn phase.
-                double phase = fract(time / CHIP_LIFETIME + r0);
-                double age = phase * CHIP_LIFETIME;
-                double angle = r1 * TAU;
-                double launchRadius = (0.12 + r2 * 0.28) * randomness;
-                double startX = Math.cos(angle) * launchRadius;
-                double startY = (r3 - 0.15) * 0.24;
-                double startZ = Math.sin(angle) * launchRadius;
-                double velocityX = Math.cos(angle) * (0.12 + r4 * 0.28) * randomness;
-                double velocityY = (0.22 + r5 * 0.38) * randomness;
-                double velocityZ = Math.sin(angle) * (0.12 + r6 * 0.28) * randomness;
-
-                double x = startX + velocityX * age + Math.sin(age * (2.1 + r7 * 2.0) + r1 * TAU) * 0.025;
-                double y = startY + velocityY * age - 0.5 * 0.62 * gravity * age * age;
-                double z = startZ + velocityZ * age + Math.cos(age * (1.7 + r4) + r2 * TAU) * 0.025;
-
-                double width = chipScale * (0.55 + r2 * 0.85);
-                double height = chipScale * (0.45 + r3 * 0.95);
-                double depth = chipScale * (0.40 + r4 * 0.75);
-                double rotationX = age * (2.2 + r5 * 6.0) + r0 * TAU;
-                double rotationY = age * (2.8 + r6 * 7.0) + r1 * TAU;
-                double rotationZ = age * (1.8 + r7 * 5.0) + r2 * TAU;
-
-                // Fade as the chip drops out; a short pause at the top makes the break-away readable.
-                float fadeIn = (float) clamp(age / 0.12, 0.0, 1.0);
-                float fadeOut = (float) clamp((CHIP_LIFETIME - age) / 0.38, 0.0, 1.0);
-                float alpha = Math.min(fadeIn, fadeOut) * (float) (0.82 + 0.18 * r3);
-                if (alpha <= 0.01f) continue;
-
-                int chipColor = varyColor(priceColor, 0.82 + r7 * 0.30);
-                emitVoxelChip(buffer, pose, x, y, z, width, height, depth,
-                        rotationX, rotationY, rotationZ, chipColor,
-                        qualityColor, quality > 0, alpha, (float) (0.18 + 0.24 * r6));
+                long baseChipSeed = mix64(seed + i * 0x9E3779B97F4A7C15L);
+                double phaseOffset = random01(baseChipSeed);
+                double cyclePosition = time / CHIP_LIFETIME + phaseOffset;
+                long cycle = (long) Math.floor(cyclePosition);
+                double age = (cyclePosition - Math.floor(cyclePosition)) * CHIP_LIFETIME;
+                long chipSeed = mix64(baseChipSeed ^ (cycle * 0xD1B54A32D192ED03L));
+                double r1=random01(chipSeed+1), r2=random01(chipSeed+2), r3=random01(chipSeed+3), r4=random01(chipSeed+4);
+                double r5=random01(chipSeed+5), r6=random01(chipSeed+6), r7=random01(chipSeed+7), r8=random01(chipSeed+8);
+                double angle=r1*TAU, spread=(0.25+r2*0.75)*randomness, launchRadius=0.08+r3*0.24;
+                double startX=Math.cos(angle)*launchRadius, startY=(r4-0.35)*0.30, startZ=Math.sin(angle)*launchRadius;
+                double velocityX=(Math.cos(angle)*(0.10+r5*0.34)+(r6-0.5)*0.48)*spread;
+                double velocityY=(0.16+r7*0.62)*spread;
+                double velocityZ=(Math.sin(angle)*(0.10+r8*0.34)+(random01(chipSeed+9)-0.5)*0.48)*spread;
+                double x=startX+velocityX*age+Math.sin(age*(2.1+r7*2.0)+r1*TAU)*0.035;
+                double y=startY+velocityY*age-0.5*0.62*gravity*age*age;
+                double z=startZ+velocityZ*age+Math.cos(age*(1.7+r5)+r2*TAU)*0.035;
+                double width=chipScale*(0.50+r2*1.05), height=chipScale*(0.45+r3*1.10), depth=chipScale*(0.40+r4*0.95);
+                double rotationX=age*(2.2+r5*8.0)+r1*TAU, rotationY=age*(2.8+r6*9.0)+r2*TAU, rotationZ=age*(1.8+r7*7.0)+r3*TAU;
+                float fadeIn=(float)clamp(age/0.10,0.0,1.0), fadeOut=(float)clamp((CHIP_LIFETIME-age)/0.34,0.0,1.0);
+                float alpha=Math.min(fadeIn,fadeOut)*(float)(0.82+0.18*r8);
+                if(alpha<=0.01f) continue;
+                int chipColor=varyColor(priceColor,0.76+r8*0.42);
+                emitVoxelChip(buffer,pose,x,y,z,width,height,depth,rotationX,rotationY,rotationZ,chipColor,qualityColor,quality>0,alpha,(float)(0.18+0.24*r6));
             }
         });
     }
 
     private static int chipCountForTier(int tier, int configuredMaximum) {
-        int[] counts = {0, 2, 4, 6, 9, 12, 16};
+        int[] counts = {0, 8, 14, 22, 30, 38, 48};
         return Math.min(Math.max(0, configuredMaximum), counts[Math.min(6, tier)]);
     }
 

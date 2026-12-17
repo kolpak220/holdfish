@@ -54,7 +54,7 @@ public final class HoldFishConfig {
     public boolean effectFallingChips = true;
     public double effectChipRandomness = 0.85;
     public double effectChipGravity = 1.0;
-    public int effectChipCount = 16;
+    public int effectChipCount = 48;
     public double effectChipSize = 0.055;
 
     // Render colors are editable hexadecimal RGB values.
@@ -177,7 +177,7 @@ public final class HoldFishConfig {
         effectFragmentSpeed = clamp(effectFragmentSpeed, 0.0, 5.0);
         effectChipRandomness = clamp(effectChipRandomness, 0.0, 2.0);
         effectChipGravity = clamp(effectChipGravity, 0.1, 3.0);
-        effectChipCount = (int) clamp(effectChipCount, 0, 32);
+        effectChipCount = (int) clamp(effectChipCount, 0, 64);
         effectChipSize = clamp(effectChipSize, 0.005, 0.25);
         effectHighlightWidth = clamp(effectHighlightWidth, 0.005, 0.25);
         effectHighlightSpeed = clamp(effectHighlightSpeed, 0.0, 5.0);

@@ -56,7 +56,7 @@ public final class HoldFishConfigScreen {
         addBoolean(entries, effects, "holdfish.effect.falling_chips", config.effectFallingChips, defaults.effectFallingChips, v -> config.effectFallingChips = v);
         addDouble(entries, effects, "holdfish.effect.chip_randomness", config.effectChipRandomness, defaults.effectChipRandomness, 0.0, 2.0, v -> config.effectChipRandomness = v);
         addDouble(entries, effects, "holdfish.effect.chip_gravity", config.effectChipGravity, defaults.effectChipGravity, 0.1, 3.0, v -> config.effectChipGravity = v);
-        addInt(entries, effects, "holdfish.effect.chip_count", config.effectChipCount, defaults.effectChipCount, 0, 32, v -> config.effectChipCount = v);
+        addInt(entries, effects, "holdfish.effect.chip_count", config.effectChipCount, defaults.effectChipCount, 0, 64, v -> config.effectChipCount = v);
         addDouble(entries, effects, "holdfish.effect.chip_size", config.effectChipSize, defaults.effectChipSize, 0.005, 0.25, v -> config.effectChipSize = v);
         addString(entries, effects, "holdfish.effect.silver_color", config.effectSilverColor, defaults.effectSilverColor, v -> config.effectSilverColor = v);
         addString(entries, effects, "holdfish.effect.gold_color", config.effectGoldColor, defaults.effectGoldColor, v -> config.effectGoldColor = v);
