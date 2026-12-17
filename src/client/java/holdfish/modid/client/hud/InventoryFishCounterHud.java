@@ -81,7 +81,6 @@ public final class InventoryFishCounterHud {
         Component quality = fish != null && !fish.qualityDisplay().getString().isBlank()
                 ? fish.qualityDisplay()
                 : Component.literal(fish == null || fish.quality().isBlank() ? "Обычное" : fish.quality());
-        int textX = MARGIN + 51;
         int qualityWidth = Math.max(1, panelWidth - 59);
         var qualityLines = minecraft.font.split(quality, qualityWidth);
         int panelHeight = 60 + Math.max(0, qualityLines.size() - 1) * 10;
