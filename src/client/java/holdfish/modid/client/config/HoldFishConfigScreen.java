@@ -23,6 +23,17 @@ public final class HoldFishConfigScreen {
         display.addEntry(entries.startIntField(Component.literal("Holding mode (0=None, 1=Front one hand, 2=Front two hands, 3=Above head two hands)"), config.animationMode)
                 .setDefaultValue(0).setMin(0).setMax(3)
                 .setSaveConsumer(v -> config.animationMode = v).build());
+        display.addEntry(entries.startStrField(Component.literal("Animation item pool (comma/newline-separated IDs)"), config.animationItemPool)
+                .setDefaultValue("minecraft:cod")
+                .setSaveConsumer(v -> config.animationItemPool = v).build());
+        display.addEntry(entries.startBooleanToggle(Component.literal("Require fish metadata (CustomFishing)"), config.requireFishMetadata)
+                .setDefaultValue(true).setSaveConsumer(v -> config.requireFishMetadata = v).build());
+        display.addEntry(entries.startTextDescription(Component.literal(
+                "Default pool: minecraft:cod. With fish metadata required, only items containing CustomFishing data trigger the arm pose. Add more item IDs to the pool if your fish use other base items."
+        )).build());
+        display.addEntry(entries.startTextDescription(Component.literal(
+                "Full config backup: press F8 to export all settings to config/holdfish-export.json; press F9 to import that file. You can rebind both keys in Controls."
+        )).build());
         display.addEntry(entries.startDoubleField(Component.literal("Maximum distance"), config.maxDistance)
                 .setDefaultValue(32.0).setMin(1.0).setMax(128.0)
                 .setSaveConsumer(v -> config.maxDistance = v).build());
