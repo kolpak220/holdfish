@@ -2,29 +2,36 @@
 
 A client-side Fabric mod for Minecraft **26.3** that makes the item a player is holding visible above their head.
 
-The current prototype renders a small 3D copy of the player's main-hand item above the player and displays its item name and stack count. It works for the local player and other players whose equipment is visible to the client.
-
- > **Current scope:** the floating item display is implemented. Fish pose/animation and advanced debug rendering remain future work.
+The mod renders a small 3D copy of the player's main-hand item and displays its information above the player. It works for the local player and other players whose equipment is visible to the client.
 
 ## Current features
 
 - Renders the player's **main-hand item** as a floating 3D item above their head.
-- Displays the item's name and stack count (for example, `Raw Cod ×64`).
+- Displays item names and stack counts.
+- Recognizes fishing items using `minecraft:custom_data.CustomFishing` and displays fish name, size, quality, and price.
+- Scales recognized fish according to their `CustomFishing.size` component, with a toggle and configurable scale modifier.
+- Stacks information text upward to keep larger labels clear of the held item and ground.
 - Includes the local player as well as other players.
-- Uses the equipment state already synchronized by Minecraft; no custom networking is currently needed.
-- Configurable render distance, item position, rotation, and scale.
+- Uses equipment state synchronized by Minecraft; no custom networking is currently needed.
+- Configurable render distance, item position, rotation, scale, and information layout.
 - In-game settings screen through Mod Menu and Cloth Config.
 - Settings persist in `config/holdfish.json` and are applied by the renderer without restarting.
-- Inspect the held main-hand item with configurable keybinds: **K** copies its item data and all components to the clipboard; **J** prints the same export to your local chat (not server chat). Both keys can be changed in Options → Controls → Key Binds.
-- Keeps the feature client-side.
+- Inspect the held main-hand item with configurable keybinds: **K** copies its item data and all components to the clipboard; **J** prints the same export to your local chat (not server chat).
+
+### Fish size scaling
+
+The neutral reference size is 5 cm. The default modifier is 0.05 per centimeter:
+- 3 cm fish: 0.9x
+- 5 cm fish: 1.0x
+- 7 cm fish: 1.1x
+
+The result is clamped between 0.5x and 2.5x. Disable or tune it in the **Fish** settings category.
 
 ### Multiplayer visibility
 
-Every player who wants to see these visuals needs HoldFish installed on their own client. The mod does not need to be installed on the server for the current feature: each client renders the held-item display locally using the player equipment data it receives from Minecraft.
+Every player who wants to see these visuals needs HoldFish installed on their own client. The mod does not need to be installed on the server for the current feature: each client renders the held-item display locally using the equipment data it receives from Minecraft.
 
 ## Requirements
-
-The versions below match the current project configuration:
 
 | Component | Version |
 |---|---:|
@@ -38,84 +45,33 @@ Use a Java 25 JDK for both Gradle and the Minecraft development client.
 
 ## Build from source
 
-Clone the repository:
-
-```bash
+```powershell
 git clone https://github.com/kolpak220/holdfish.git
 cd holdfish
+.\gradlew.bat clean build
 ```
 
-On Windows PowerShell:
+The distributable, remapped mod JAR is written to `build/libs/`. Do not distribute the `-sources.jar` artifact as the playable mod.
 
-```powershell
-.\\gradlew.bat build
-```
-
-On Linux or macOS:
-
-```bash
-./gradlew build
-```
-
-The distributable, remapped mod JAR is written to:
-
-```text
-build/libs/holdfish-1.0.0.jar
-```
-
-The exact filename follows the project version in `gradle.properties`. Do not distribute the `-sources.jar` artifact as the playable mod.
-
-To launch the development client:
-
-```powershell
- .\\gradlew.bat runClient
-```
-
-To remove previous build outputs and rebuild:
-
-```powershell
-.gradlew.bat clean build
-```
+Launch the development client with `.gradlew.bat runClient`.
 
 ## Install
 
 1. Build the project, or download a release JAR when one is published.
 2. Put the regular `holdfish-<version>.jar` file in your Minecraft instance's `mods` folder.
-3. Make sure that instance uses Minecraft 26.3, Fabric Loader, Fabric API, and Cloth Config. Install Mod Menu to access the in-game Mods screen.
+3. Make sure that instance uses Minecraft 26.3, Fabric Loader, Fabric API, and Cloth Config. Install Mod Menu to access the Mods screen.
 4. Launch the game with Java 25.
 
 ## Project layout
 
-```text
-src/
-├── main/
-│   ├── java/holdfish/modid/
-│   │   └── HoldFish.java
-│   └── resources/
-│       ├── fabric.mod.json
-│       └── holdfish.mixins.json
-└── client/
-    ├── java/holdfish/modid/client/
-    │   ├── HoldFishClient.java
-    │   ├── mixin/
-    │   │   └── AvatarRendererMixin.java
-    │   └── render/
-    │       └── HeldItemDisplayLayer.java
-    └── resources/
-        └── holdfish.client.mixins.json
-```
-
-- `HoldFishClient` registers the player render layer.
-- `HeldItemDisplayLayer` submits the 3D main-hand item above the player's head.
-- `AvatarRendererMixin` submits the item name and count during the avatar name-display pass.
-- `fabric.mod.json` declares the mod entrypoints, dependencies, and client mixin configuration.
+- `src/main`: common mod entrypoint and metadata.
+- `src/client`: client config, keybinds, fish metadata parsing, render layer, and avatar name-display mixin.
 
 ## Development notes
 
 - The project uses split Fabric Loom source sets: common code lives in `src/main`, client-only code in `src/client`.
 - Keep rendering and Minecraft client references in the client source set.
-- The held-item display currently uses the main hand only. Fish transform values are reserved for the future fish model and do not affect the current item.
-- When changing rendering hooks, inspect the Minecraft 26.3 sources/mappings generated by the project's configured Loom setup. Do not copy method names or signatures from a different Minecraft release.
+- The held-item display currently uses the main hand only.
 - After changing Java or mixin code, run `.gradlew.bat clean build` on Windows and test with `.gradlew.bat runClient`.
 
 ## License
