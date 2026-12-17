@@ -10,6 +10,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Set;
 
 /** Persistent client preferences. */
 public final class HoldFishConfig {
@@ -93,6 +94,25 @@ public final class HoldFishConfig {
         } catch (IOException exception) {
             HoldFish.LOGGER.error("Could not save HoldFish configuration", exception);
         }
+    }
+
+    private static final Set<String> VANILLA_FISH_ITEMS = Set.of(
+            "minecraft:cod",
+            "minecraft:cooked_cod",
+            "minecraft:salmon",
+            "minecraft:cooked_salmon",
+            "minecraft:tropical_fish",
+            "minecraft:pufferfish",
+            "minecraft:cod_bucket",
+            "minecraft:salmon_bucket",
+            "minecraft:tropical_fish_bucket",
+            "minecraft:pufferfish_bucket"
+    );
+
+    /** Returns true only for the supported vanilla fish item IDs. */
+    public boolean isAnimationItem(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return false;
+        return VANILLA_FISH_ITEMS.contains(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
     }
 
     public static void reset() {
