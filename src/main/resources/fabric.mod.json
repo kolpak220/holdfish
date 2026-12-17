@@ -1,38 +1,35 @@
 {
-	"schemaVersion": 1,
-	"id": "holdfish",
-	"version": "${version}",
-	"name": "HoldFish",
-	"description": "This is an example description! Tell everyone what your mod is about!",
-	"authors": [
-		"Me!"
-	],
-	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
-	},
-	"license": "CC0-1.0",
-	"icon": "assets/holdfish/icon.png",
-	"environment": "*",
-	"entrypoints": {
-		"main": [
-			"holdfish.modid.HoldFish"
-		],
-		"client": [
-			"holdfish.modid.client.HoldFishClient"
-		]
-	},
-	"mixins": [
-		"holdfish.mixins.json",
-		{
-			"config": "holdfish.client.mixins.json",
-			"environment": "client"
-		}
-	],
-	"depends": {
-		"fabricloader": ">=0.20.1",
-		"minecraft": "~26.3",
-		"java": ">=25",
-		"fabric-api": "*"
-	}
+  "schemaVersion": 1,
+  "id": "holdfish",
+  "version": "${version}",
+  "name": "HoldFish",
+  "description": "Displays the item players are holding above their heads, with configurable transforms and information.",
+  "authors": ["kolpak220"],
+  "contact": {
+    "sources": "https://github.com/kolpak220/holdfish"
+  },
+  "license": "CC0-1.0",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["holdfish.modid.HoldFish"],
+    "client": ["holdfish.modid.client.HoldFishClient"],
+    "modmenu": ["holdfish.modid.client.HoldFishModMenu"]
+  },
+  "mixins": [
+    "holdfish.mixins.json",
+    {
+      "config": "holdfish.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*",
+    "cloth-config": ">=26.3.172"
+  },
+  "suggests": {
+    "modmenu": ">=21.0.3"
+  }
 }
