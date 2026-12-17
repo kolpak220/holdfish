@@ -97,7 +97,7 @@ public abstract class AvatarRendererMixin {
                     if (block == (fish == null ? null : fish.name())) {
                         submitNodeCollector.submitNameTag(
                                 poseStack, attachment.add(0.0, verticalOffset, 0.0), 0, block,
-                                false, state.lightCoords, camera
+                                true, state.lightCoords, camera
                         );
                         verticalOffset += lineStep + blockGap;
                         continue;
@@ -106,7 +106,7 @@ public abstract class AvatarRendererMixin {
                     for (String line : lines) {
                         submitNodeCollector.submitNameTag(
                                 poseStack, attachment.add(0.0, verticalOffset, 0.0), 0, Component.literal(line),
-                                false, state.lightCoords, camera
+                                true, state.lightCoords, camera
                         );
                         verticalOffset += lineStep;
                     }
