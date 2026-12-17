@@ -48,10 +48,9 @@ public record FishItemData(String id, String name, String quality, Float size, D
         return BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();
     }
 
-    /** Returns a size-based multiplier, or 1 when scaling is disabled or size is absent. */
+    /** Five centimeters is neutral; multiplier is clamped to avoid extreme render sizes. */
     public double scaleMultiplier(boolean enabled, double modifierPerCentimeter) {
         if (!enabled || size == null || !Float.isFinite(size)) return 1.0;
-        // Five centimeters is the neutral reference size; larger/smaller fish scale around it.
         return Math.max(0.5, Math.min(2.5, 1.0 + (size - 5.0) * modifierPerCentimeter));
     }
 }
