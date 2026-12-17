@@ -35,7 +35,7 @@ public final class HoldFishKeyBindings {
         String export = createExport(client);
         if (export == null) return;
         client.keyboardHandler.setClipboard(export);
-        feedback(client, "Held item components copied to clipboard.");
+        feedback(client, Component.translatable("holdfish.message.copied_components"));
     }
 
     public static void printHeldItem(Minecraft client) {
@@ -48,7 +48,7 @@ public final class HoldFishKeyBindings {
         if (client.player == null) return null;
         ItemStack stack = client.player.getMainHandItem();
         if (stack.isEmpty()) {
-            feedback(client, "Hold an item in your main hand first.");
+            feedback(client, Component.translatable("holdfish.message.hold_item_first"));
             return null;
         }
         DataComponentMap components = stack.getComponents();
@@ -61,7 +61,7 @@ public final class HoldFishKeyBindings {
                 + components;
     }
 
-    public static void feedback(Minecraft client, String message) {
-        client.gui.hud.setOverlayMessage(Component.literal("HoldFish: " + message), true);
+    public static void feedback(Minecraft client, Component message) {
+        client.gui.hud.setOverlayMessage(Component.translatable("holdfish.message.prefix", message), true);
     }
 }
