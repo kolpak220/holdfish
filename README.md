@@ -9,7 +9,7 @@ The mod renders a small 3D copy of the player's main-hand item and displays its 
 - Renders the player's **main-hand item** using configurable no-pose, front-hold, or above-head presentation modes.
 - Hides vanilla third-person hand-item rendering while the overhead item display is active, avoiding duplicate item visuals.
 - Includes vanilla arm poses for front one-hand, front two-hand, and above-head two-hand holding; the existing Minecraft item renderer is reused.
-- Holding poses are restricted to a configurable item-ID pool. By default, the pool is `*` (all recognized fish) and `CustomFishing` metadata is required, so ordinary items without fish metadata do not trigger the pose.
+- Holding poses are restricted to a fixed list of vanilla fish items: cod, cooked cod, salmon, cooked salmon, tropical fish, pufferfish, and their four fish buckets. No custom metadata is required.
 - Displays item names and stack counts.
 - Recognizes fishing items using `minecraft:custom_data.CustomFishing` and displays fish name, size, quality, and price.
 - Scales recognized fish according to their `CustomFishing.size` component, with a toggle and configurable scale modifier.
@@ -20,13 +20,12 @@ The mod renders a small 3D copy of the player's main-hand item and displays its 
 - Custom information has a master toggle, configurable position, and an Always / Only while sneaking visibility setting.
 - In-game settings screen through Mod Menu and Cloth Config.
 - Settings persist in `config/holdfish.json` and are applied by the renderer without restarting.
-- A central utility menu on **K** for settings, item-pool editing, test-fish generation, full configuration export/import, and held-item component copying/printing.
-- A searchable registry browser to add/remove animation item IDs; **Reset pool: all fish** restores the default `*` pool.
+- A central utility menu on **K** for settings, test-fish generation, and held-item component copying/printing.
 - A test-fish generator with editable or randomized CustomFishing ID, size, price, and quality. Giving the item uses the server's normal `/give` command and therefore requires OP or cheats.
 
 ### Animation item pool
 
-The default pool is `*`, meaning all recognized fish are included automatically, regardless of their Minecraft base item. With **Require fish metadata** enabled, an item must contain `CustomFishing` data to trigger an arm pose. Open **K → Animation item pool** to search the item registry and add/remove IDs. Use **Reset pool: all fish** to restore the default.
+Only these vanilla item IDs trigger a holding pose: `minecraft:cod`, `minecraft:cooked_cod`, `minecraft:salmon`, `minecraft:cooked_salmon`, `minecraft:tropical_fish`, `minecraft:pufferfish`, `minecraft:cod_bucket`, `minecraft:salmon_bucket`, `minecraft:tropical_fish_bucket`, and `minecraft:pufferfish_bucket`. Other items never trigger the pose, even if they contain custom data.
 
 ### Fish size scaling
 
