@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Matrix4f;
 
 public final class HeldItemDisplayLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     public HeldItemDisplayLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
@@ -30,9 +31,9 @@ public final class HeldItemDisplayLayer extends RenderLayer<AvatarRenderState, P
         HoldFishConfig.Transform transform = config.item;
         poseStack.pushPose();
         poseStack.translate(transform.x, -state.boundingBoxHeight + transform.y, transform.z);
-        poseStack.mulPose(com.mojang.math.Axis.XP.rotationDegrees((float) transform.rotationX));
-        poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees((float) transform.rotationY));
-        poseStack.mulPose(com.mojang.math.Axis.ZP.rotationDegrees((float) transform.rotationZ));
+        poseStack.mulPose(new Matrix4f().rotation(com.mojang.math.Axis.XP.rotationDegrees((float) transform.rotationX)));
+        poseStack.mulPose(new Matrix4f().rotation(com.mojang.math.Axis.YP.rotationDegrees((float) transform.rotationY)));
+        poseStack.mulPose(new Matrix4f().rotation(com.mojang.math.Axis.ZP.rotationDegrees((float) transform.rotationZ)));
         poseStack.scale((float) transform.scale, (float) transform.scale, (float) transform.scale);
 
         state.getMainHandItemState().submit(
