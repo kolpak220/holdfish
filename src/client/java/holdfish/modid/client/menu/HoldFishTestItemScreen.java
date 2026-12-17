@@ -18,7 +18,7 @@ public final class HoldFishTestItemScreen extends Screen {
     private EditBox quality;
 
     public HoldFishTestItemScreen(Screen parent) {
-        super(Component.literal("Testing fish generator"));
+        super(Component.translatable("holdfish.screen.test_generator"));
         this.parent = parent;
     }
 
@@ -27,33 +27,34 @@ public final class HoldFishTestItemScreen extends Screen {
         int x = this.width / 2 - 120;
         int y = Math.max(42, this.height / 2 - 85);
 
-        fishId = new EditBox(this.font, x, y, 240, 20, Component.literal("Fish ID"));
+        fishId = new EditBox(this.font, x, y, 240, 20, Component.translatable("holdfish.test.fish_id"));
         fishId.setValue("pink_jellyfish_golden_star");
-        fishId.setHint(Component.literal("CustomFishing id"));
+        fishId.setHint(Component.translatable("holdfish.test.fish_id_hint"));
         addRenderableWidget(fishId);
 
-        size = new EditBox(this.font, x, y + 30, 115, 20, Component.literal("Size (cm)"));
+        size = new EditBox(this.font, x, y + 30, 115, 20, Component.translatable("holdfish.test.size"));
         size.setValue("7.0");
-        size.setHint(Component.literal("Size cm"));
+        size.setHint(Component.translatable("holdfish.test.size_hint"));
         addRenderableWidget(size);
 
-        price = new EditBox(this.font, x + 125, y + 30, 115, 20, Component.literal("Price"));
+        price = new EditBox(this.font, x + 125, y + 30, 115, 20, Component.translatable("holdfish.test.price"));
         price.setValue("6.0");
-        price.setHint(Component.literal("Price"));
+        price.setHint(Component.translatable("holdfish.test.price_hint"));
         addRenderableWidget(price);
 
-        quality = new EditBox(this.font, x, y + 60, 240, 20, Component.literal("Quality"));
-        quality.setValue("Exquisite quality");
-        quality.setHint(Component.literal("Quality text"));
+        quality = new EditBox(this.font, x, y + 60, 240, 20, Component.translatable("holdfish.test.quality"));
+        quality.setValue("Превосходного качества");
+        quality.setHint(Component.translatable("holdfish.test.quality_hint"));
         addRenderableWidget(quality);
 
-        addRenderableWidget(Button.builder(Component.literal("Randomize properties"), b -> randomize())
+        addRenderableWidget(Button.builder(Component.translatable("holdfish.test.randomize"), b -> randomize())
                 .bounds(x, y + 94, 240, 20).build());
-        Button giveButton = addRenderableWidget(Button.builder(Component.literal("Give myself test fish"), b -> giveTestFish())
+        Button giveButton = addRenderableWidget(Button.builder(
+                Component.translatable("holdfish.test.give"), b -> giveTestFish())
                 .bounds(x, y + 120, 240, 20).build());
         giveButton.active = this.minecraft.player != null && this.minecraft.player.connection != null
                 && this.minecraft.player.connection.getCommands().getRoot().getChild("give") != null;
-        addRenderableWidget(Button.builder(Component.literal("Back"), b -> onClose())
+        addRenderableWidget(Button.builder(Component.translatable("holdfish.menu.back"), b -> onClose())
                 .bounds(x, y + 150, 240, 20).build());
     }
 
@@ -64,11 +65,11 @@ public final class HoldFishTestItemScreen extends Screen {
                 "sardine_fish",
         };
         String[] qualities = {
-                "Common quality",
-                "Uncommon quality",
-                "Rare quality",
-                "Epic quality",
-                "Exquisite quality"
+                "Обычного качества",
+                "Необычного качества",
+                "Редкого качества",
+                "Эпического качества",
+                "Превосходного качества"
         };
         fishId.setValue(ids[random.nextInt(ids.length)]);
         size.setValue(String.format(java.util.Locale.ROOT, "%.1f", random.nextDouble(1.0, 15.1)));
@@ -78,24 +79,24 @@ public final class HoldFishTestItemScreen extends Screen {
 
     private void giveTestFish() {
         if (this.minecraft.player == null || this.minecraft.player.connection == null) {
-            HoldFishKeyBindings.feedback(this.minecraft, "Join a world or server first.");
+            HoldFishKeyBindings.feedback(this.minecraft, Component.translatable("holdfish.message.join_world"));
             return;
         }
         if (this.minecraft.player.connection.getCommands().getRoot().getChild("give") == null) {
-            HoldFishKeyBindings.feedback(this.minecraft, "This server does not expose /give. OP or cheats are required.");
+            HoldFishKeyBindings.feedback(this.minecraft, Component.translatable("holdfish.message.give_unavailable"));
             return;
         }
 
         String id = fishId.getValue().trim();
         if (!id.matches("[a-zA-Z0-9_.:-]{1,128}")) {
-            HoldFishKeyBindings.feedback(this.minecraft, "Fish ID contains unsupported characters.");
+            HoldFishKeyBindings.feedback(this.minecraft, Component.translatable("holdfish.message.invalid_fish_id"));
             return;
         }
 
         Double sizeValue = parsePositive(size.getValue());
         Double priceValue = parsePositive(price.getValue());
         if (sizeValue == null || priceValue == null) {
-            HoldFishKeyBindings.feedback(this.minecraft, "Size and price must be positive numbers.");
+            HoldFishKeyBindings.feedback(this.minecraft, Component.translatable("holdfish.message.invalid_size_price"));
             return;
         }
 
@@ -108,8 +109,7 @@ public final class HoldFishTestItemScreen extends Screen {
                 + "d},minecraft:custom_name='{\"text\":\"" + escapedName + "\"}'] 1";
 
         this.minecraft.player.connection.sendCommand(command);
-        HoldFishKeyBindings.feedback(this.minecraft,
-                "Test item command sent. The server must allow /give (OP or cheats enabled).");
+        HoldFishKeyBindings.feedback(this.minecraft, Component.translatable("holdfish.message.test_item_sent"));
     }
 
     private static Double parsePositive(String value) {
@@ -125,8 +125,7 @@ public final class HoldFishTestItemScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         graphics.centeredText(this.font, this.title, this.width / 2, 20, 0xFFFFFF);
-        graphics.centeredText(this.font,
-                Component.literal("Uses minecraft:cod + CustomFishing metadata. Server permissions apply."),
+        graphics.centeredText(this.font, Component.translatable("holdfish.test.permission_note"),
                 this.width / 2, this.height / 2 + 105, 0xB0B0B0);
     }
 
