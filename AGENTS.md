@@ -53,10 +53,18 @@ Not implemented yet:
 - Webfishing-style fish-holding arm/body pose.
 - Fish-specific presentation or animation.
 - Offhand display.
-- User-facing configuration for range, scale, or visibility.
+- Webfishing-style fish-holding arm/body pose and animation.
+- Functional debug geometry and render diagnostics.
 - Custom networking or server-side gameplay logic.
 
 Do not describe planned items as existing features.
+
+## Configuration
+
+- Client configuration is stored in `config/holdfish.json` by `HoldFishConfig`.
+- `HoldFishConfigScreen` builds the Cloth Config screen; `HoldFishModMenu` exposes it through Mod Menu.
+- Keep item and fish transforms independent. The fish transform is reserved for the future fish model.
+- Do not expose settings in the menu until they actually affect behavior; clearly label planned settings.
 
 ## Rendering/API investigation checklist
 
