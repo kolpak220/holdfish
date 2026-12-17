@@ -51,7 +51,7 @@ public final class HoldFishKeyBindings {
         if (export == null) return;
 
         client.keyboardHandler.setClipboard(export);
-        client.player.displayClientMessage(
+        client.gui.hud.setOverlayMessage(
                 Component.literal("HoldFish: item components copied to clipboard."),
                 true
         );
@@ -70,7 +70,7 @@ public final class HoldFishKeyBindings {
 
         ItemStack stack = client.player.getMainHandItem();
         if (stack.isEmpty()) {
-            client.player.displayClientMessage(
+            client.gui.hud.setOverlayMessage(
                     Component.literal("HoldFish: hold an item in your main hand first."),
                     true
             );
