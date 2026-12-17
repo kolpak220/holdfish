@@ -59,6 +59,7 @@ public final class HoldFishItemPoolScreen extends Screen {
 
         addRenderableWidget(Button.builder(Component.literal("Reset pool: all fish"), b -> {
             HoldFishConfig.get().animationItemPool = "*";
+            HoldFishConfig.get().animationItemPoolCustomized = false;
             HoldFishConfig.save();
             refreshRows();
         }).bounds(center - 145, 70 + PAGE_SIZE * 22 + 26, 140, 20).build());
@@ -114,6 +115,7 @@ public final class HoldFishItemPoolScreen extends Screen {
         if (selected.contains(id)) selected.remove(id);
         else selected.add(id);
         HoldFishConfig.get().animationItemPool = String.join(",", selected);
+        HoldFishConfig.get().animationItemPoolCustomized = true;
         HoldFishConfig.save();
         refreshRows();
     }
