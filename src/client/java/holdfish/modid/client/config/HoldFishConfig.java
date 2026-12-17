@@ -50,7 +50,7 @@ public final class HoldFishConfig {
     public double infoMaxWidth = 120.0;
 
     /** Existing above-head item transform; also used by the no-animation mode. */
-    public Transform item = new Transform(0.0, 0.55, 0.0, 0.0, 0.0, 0.0, 0.45);
+    public Transform item = new Transform(0.2, 1.0, -0.2, 0.0, 0.0, 130.0, 2.0);
     /** Independent transform for the in-front holding modes. */
     public Transform frontItem = new Transform(0.0, 1.25, -0.35, 0.0, 0.0, 0.0, 0.45);
     public Transform info = new Transform(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0);
@@ -101,7 +101,7 @@ public final class HoldFishConfig {
         }
     }
 
-/** Writes every setting, including all transforms and future options, to holdfish-export.json. */
+    /** Writes every setting, including all transforms and future options, to holdfish-export.json. */
     public static boolean exportAll() {
         try {
             Files.createDirectories(EXPORT_FILE.getParent());
@@ -140,7 +140,7 @@ public final class HoldFishConfig {
         return allowed && (!requireFishMetadata || FishItemData.from(stack) != null);
     }
 
-        public static void reset() {
+    public static void reset() {
         INSTANCE = defaults();
         save();
     }
