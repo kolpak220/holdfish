@@ -60,9 +60,6 @@ public final class HoldFishTestItemScreen extends Screen {
         String[] ids = {
                 "pink_jellyfish_golden_star",
                 "sardine_fish",
-                "golden_carp",
-                "moon_jellyfish",
-                "silver_trout"
         };
         String[] qualities = {
                 "Common quality",
