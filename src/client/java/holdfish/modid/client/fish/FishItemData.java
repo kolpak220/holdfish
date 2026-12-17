@@ -42,7 +42,7 @@ public record FishItemData(String id, Component name, String quality, Component 
             while (nameEnd > 0 && Character.isWhitespace(rawName.charAt(nameEnd - 1))) nameEnd--;
             displayName = sliceWithStyles(displayName, 0, nameEnd);
             qualityDisplay = sliceWithStyles(displayNameSource(customName, stack),
-                    qualityStart + 1 + leadingWhitespace, quality.length());
+                    qualityStart, rawName.length() - qualityStart);
         }
 
         Float size = fishing.getFloat("size").orElse(null);
