@@ -12,7 +12,8 @@ import java.math.BigDecimal;
 import java.util.Optional;
 
 /** Reads the CustomFishing metadata stored in an item's custom_data component. */
-public record FishItemData(String id, Component name, String quality, Float size, Double price) {
+public record FishItemData(String id, Component name, String quality, Component qualityDisplay,
+                           Float size, Double price) {
     public static FishItemData from(ItemStack stack) {
         CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
         if (customData == null || customData.isEmpty()) return null;
@@ -26,16 +27,18 @@ public record FishItemData(String id, Component name, String quality, Float size
 
         Component customName = stack.get(DataComponents.CUSTOM_NAME);
         Component displayName = customName == null ? stack.getHoverName() : customName;
-        String plainName = displayName.getString().trim();
+        String rawName = displayName.getString();
         String quality = "";
-        int qualityStart = plainName.lastIndexOf('(');
-        if (qualityStart >= 0 && plainName.endsWith(")")) {
-            quality = plainName.substring(qualityStart + 1, plainName.length() - 1).trim();
-            // The game/mod name suffix is phrased as "(Exceptional quality)" or
-            // "(Превосходного качества)". Keep the grade, not the generic word "quality".
-            quality = quality.replaceFirst("(?iu)\\s+(?:качества?|quality)\\s*$", "").trim();
-            plainName = plainName.substring(0, qualityStart).trim();
-            displayName = prefixWithStyles(displayName, plainName.length());
+        Component qualityDisplay = Component.empty();
+        int qualityStart = rawName.lastIndexOf('(');
+        if (qualityStart >= 0 && rawName.endsWith(")")) {
+            String suffix = rawName.substring(qualityStart + 1, rawName.length() - 1).trim();
+            quality = suffix.replaceFirst("(?iu)\\s+(?:качества?|quality)\\s*$", "").trim();
+            int nameEnd = qualityStart;
+            while (nameEnd > 0 && Character.isWhitespace(rawName.charAt(nameEnd - 1))) nameEnd--;
+            displayName = sliceWithStyles(displayName, 0, nameEnd);
+            qualityDisplay = sliceWithStyles(displayNameSource(customName, stack), qualityStart,
+                    rawName.length() - qualityStart);
         }
 
         Float size = fishing.getFloat("size").orElse(null);
@@ -49,18 +52,25 @@ public record FishItemData(String id, Component name, String quality, Float size
             if (intPrice != null) price = intPrice.doubleValue();
         }
 
-        return new FishItemData(id, displayName, quality, size, price);
+        return new FishItemData(id, displayName, quality, qualityDisplay, size, price);
     }
 
-    /** Copies the first {@code length} visible characters while retaining each run's style. */
-    private static Component prefixWithStyles(Component source, int length) {
+    private static Component displayNameSource(Component customName, ItemStack stack) {
+        return customName == null ? stack.getHoverName() : customName;
+    }
+
+    /** Copies a visible text range while retaining the style of every source run. */
+    private static Component sliceWithStyles(Component source, int start, int length) {
         MutableComponent result = Component.empty();
+        int[] skipped = { Math.max(0, start) };
         int[] remaining = { Math.max(0, length) };
         source.visit((style, text) -> {
             if (remaining[0] <= 0) return Optional.empty();
-            int take = Math.min(remaining[0], text.length());
+            int skip = Math.min(skipped[0], text.length());
+            skipped[0] -= skip;
+            int take = Math.min(remaining[0], text.length() - skip);
             if (take > 0) {
-                result.append(Component.literal(text.substring(0, take)).setStyle(style));
+                result.append(Component.literal(text.substring(skip, skip + take)).setStyle(style));
                 remaining[0] -= take;
             }
             return Optional.empty();

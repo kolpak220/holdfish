@@ -41,6 +41,8 @@ public final class HoldFishConfig {
     public double fishSizeScaleModifier = 0.25;
     public double maxDistance = 32.0;
     public double infoMaxWidth = 120.0;
+    public boolean showInventoryCounter = true;
+    public InventoryCounterPosition inventoryCounterPosition = InventoryCounterPosition.RIGHT_TOP;
 
     // Fish decoration master switch and independent effect switches.
     public boolean effectsEnabled = true;
@@ -88,9 +90,11 @@ public final class HoldFishConfig {
     public double effectPriceTier50 = 50.0;
 
     public Transform item = new Transform(0.2, 1.0, -0.2, 0.0, 0.0, 130.0, 2.0);
-    public Transform frontItem = new Transform(-0.2, 2.0, -0.7, 0.0, 0.0, 0.0, 1.0);
+    public Transform frontItem = new Transform(-0.3, 2.0, -0.7, 0.0, 0.0, 180.0, 1.0);
     public Transform info = new Transform(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0);
     public Transform fish = new Transform(0.0, 0.8, 0.0, 0.0, 0.0, 0.0, 1.0);
+
+    public enum InventoryCounterPosition { LEFT_TOP, RIGHT_TOP, LEFT_BOTTOM, RIGHT_BOTTOM }
 
     public static final class Transform {
         public double x, y, z;
@@ -160,6 +164,7 @@ public final class HoldFishConfig {
         if (frontItem == null) frontItem = defaults().frontItem;
         if (info == null) info = defaults().info;
         if (fish == null) fish = defaults().fish;
+        if (inventoryCounterPosition == null) inventoryCounterPosition = InventoryCounterPosition.RIGHT_TOP;
         maxDistance = clamp(maxDistance, 1.0, 128.0);
         infoMaxWidth = clamp(infoMaxWidth, 40.0, 320.0);
         fishSizeScaleModifier = clamp(fishSizeScaleModifier, 0.0, 0.25);

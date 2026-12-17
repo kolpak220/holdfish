@@ -18,6 +18,17 @@ public final class HoldFishConfigScreen {
                 .setSavingRunnable(HoldFishConfig::save);
         ConfigEntryBuilder entries = builder.entryBuilder();
 
+        ConfigCategory counter = builder.getOrCreateCategory(Component.translatable("holdfish.category.inventory_counter"));
+        addBoolean(entries, counter, "holdfish.option.inventory_counter_enabled", config.showInventoryCounter,
+                defaults.showInventoryCounter, v -> config.showInventoryCounter = v);
+        counter.addEntry(entries.startEnumSelector(
+                        Component.translatable("holdfish.option.inventory_counter_position"),
+                        HoldFishConfig.InventoryCounterPosition.class, config.inventoryCounterPosition)
+                .setDefaultValue(defaults.inventoryCounterPosition)
+                .setEnumNameProvider(value -> Component.translatable(
+                        "holdfish.counter.position." + value.name().toLowerCase(java.util.Locale.ROOT)))
+                .setSaveConsumer(value -> config.inventoryCounterPosition = value).build());
+
         ConfigCategory display = builder.getOrCreateCategory(Component.translatable("holdfish.category.display"));
         addBoolean(entries, display, "holdfish.option.enabled", config.enabled, defaults.enabled, v -> config.enabled = v);
         addBoolean(entries, display, "holdfish.option.show_item_icon", config.showItemIcon, defaults.showItemIcon, v -> config.showItemIcon = v);

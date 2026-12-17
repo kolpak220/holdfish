@@ -53,10 +53,9 @@ public abstract class AvatarRendererMixin {
             FishItemData fish = FishItemData.from(heldStack);
             if (fish != null) {
                 if (config.showItemName) addBlock(blocks, fish.name());
+                if (!fish.quality().isBlank()) addBlock(blocks, fish.qualityDisplay());
                 if (fish.size() != null) addBlock(blocks,
                         Component.translatable("holdfish.info.size", FishItemData.formatNumber(fish.size())));
-                if (!fish.quality().isBlank()) addBlock(blocks,
-                        Component.translatable("holdfish.info.quality", fish.quality()));
                 if (fish.price() != null) addBlock(blocks,
                         Component.translatable("holdfish.info.price", FishItemData.formatNumber(fish.price())));
             } else if (config.showItemName) {
@@ -95,7 +94,7 @@ public abstract class AvatarRendererMixin {
                     // Font.splitIgnoringLanguage retains per-run styles; rebuild each visual
                     // line as a literal component only for the plain-text blocks. For the
                     // styled item name, keep the original component intact to preserve colors.
-                    if (block == (fish == null ? null : fish.name())) {
+                    if (fish != null && (block == fish.name() || block == fish.qualityDisplay())) {
                         submitNodeCollector.submitNameTag(
                                 poseStack, attachment.add(0.0, verticalOffset, 0.0), 0, block,
                                 true, state.lightCoords, camera

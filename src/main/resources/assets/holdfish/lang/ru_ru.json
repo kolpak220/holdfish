@@ -111,5 +111,12 @@
   "holdfish.effect.chip_randomness": "Случайность фрагментов",
   "holdfish.effect.chip_gravity": "Гравитация падения фрагментов",
   "holdfish.effect.chip_count": "Максимальное количество фрагментов",
-  "holdfish.effect.chip_size": "Базовый размер фрагментов"
+  "holdfish.effect.chip_size": "Базовый размер фрагментов",
+  "holdfish.category.inventory_counter": "Счётчик рыбы",
+  "holdfish.option.inventory_counter_enabled": "Показывать счётчик рыбы в инвентаре",
+  "holdfish.option.inventory_counter_position": "Положение счётчика",
+  "holdfish.counter.position.left_top": "Слева сверху",
+  "holdfish.counter.position.right_top": "Справа сверху",
+  "holdfish.counter.position.left_bottom": "Слева снизу",
+  "holdfish.counter.position.right_bottom": "Справа снизу"
 }
