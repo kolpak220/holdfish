@@ -5,7 +5,7 @@ import holdfish.modid.client.config.HoldFishConfig;
 import holdfish.modid.client.fish.FishItemData;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.entity.RenderLayer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -23,7 +23,7 @@ public final class HeldItemDisplayLayer extends RenderLayer<AvatarRenderState, P
         HoldFishConfig config = HoldFishConfig.get();
         ItemStack heldStack = state.getMainHandItemStack();
 
-        if (!config.enabled || !config.isAnimationItem(heldStack) || state.isInvisible
+        if (!config.enabled || !config.showItemIcon || !config.isAnimationItem(heldStack) || state.isInvisible
                 || state.distanceToCameraSq > config.maxDistance * config.maxDistance
                 || state.getMainHandItemState().isEmpty()) {
             return;
