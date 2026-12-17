@@ -7,6 +7,7 @@ The mod renders a small 3D copy of the player's main-hand item and displays its 
 ## Current features
 
 - Renders the player's **main-hand item** using configurable no-pose, front-hold, or above-head presentation modes.
+- Hides vanilla third-person hand-item rendering while the overhead item display is active, avoiding duplicate item visuals.
 - Includes vanilla arm poses for front one-hand, front two-hand, and above-head two-hand holding; the existing Minecraft item renderer is reused.
 - Holding poses are restricted to a configurable item-ID pool. By default, the pool is `*` (all recognized fish) and `CustomFishing` metadata is required, so ordinary items without fish metadata do not trigger the pose.
 - Displays item names and stack counts.
