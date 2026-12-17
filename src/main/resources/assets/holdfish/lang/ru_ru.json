@@ -120,5 +120,10 @@
   "holdfish.counter.position.left_bottom": "Слева снизу",
   "holdfish.counter.position.right_bottom": "Справа снизу",
   "holdfish.option.inventory_counter_extended": "Расширенный режим (названия рыб, цена и количество)",
-  "holdfish.effect.price_5": "Граница цены 5"
+  "holdfish.effect.price_5": "Граница цены 5",
+  "holdfish.option.sneak_inspect": "Показывать осмотр рыбы при приседании",
+  "holdfish.inspect.price": "Цена: %s",
+  "holdfish.inspect.size": "Размер: %s",
+  "holdfish.inspect.quality": "Качество: %s",
+  "holdfish.inspect.common": "Обычное"
 }

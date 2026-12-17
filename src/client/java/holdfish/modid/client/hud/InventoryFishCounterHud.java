@@ -8,6 +8,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.network.chat.Component;
 
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
@@ -30,8 +31,15 @@ public final class InventoryFishCounterHud {
     private static void extract(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
         HoldFishConfig config = HoldFishConfig.get();
-        if (minecraft.player == null || minecraft.gui.hud.isHidden() || !config.enabled
-                || !config.showInventoryCounter) return;
+        if (minecraft.player == null || minecraft.gui.hud.isHidden() || !config.enabled) return;
+
+        ItemStack held = minecraft.player.getMainHandItem();
+        if (config.showSneakInspect && minecraft.player.isCrouching()
+                && config.isAnimationItem(held)) {
+            drawInspect(graphics, minecraft, config, held);
+            return;
+        }
+        if (!config.showInventoryCounter) return;
 
         Map<FishKey, Integer> fishCounts = new LinkedHashMap<>();
         Totals totals = new Totals();
@@ -64,6 +72,64 @@ public final class InventoryFishCounterHud {
         fishCounts.merge(new FishKey(name, unitPrice), amount, Integer::sum);
         totals.fish += amount;
         totals.coins = totals.coins.add(unitPrice.multiply(BigDecimal.valueOf(amount)));
+    }
+
+    private static void drawInspect(GuiGraphicsExtractor graphics, Minecraft minecraft,
+                                    HoldFishConfig config, ItemStack held) {
+        FishItemData fish = FishItemData.from(held);
+        int panelWidth = Math.min(178, graphics.guiWidth() - MARGIN * 2);
+        int panelHeight = 72;
+        int x = isRight(config) ? graphics.guiWidth() - MARGIN - panelWidth : MARGIN;
+        int y = isBottom(config) ? graphics.guiHeight() - MARGIN - panelHeight : MARGIN;
+
+        graphics.fill(x, y, x + panelWidth, y + panelHeight, 0xC910141B);
+        graphics.fill(x, y, x + panelWidth, y + 1, 0xFFE0B34F);
+        graphics.fill(x, y + panelHeight - 1, x + panelWidth, y + panelHeight, 0xFF80602D);
+        graphics.fill(x, y, x + 1, y + panelHeight, 0xFF80602D);
+        graphics.fill(x + panelWidth - 1, y, x + panelWidth, y + panelHeight, 0xFF80602D);
+
+        int iconX = x + 8;
+        int iconY = y + 22;
+        float phase = (System.nanoTime() % 6_000_000_000L) / 6_000_000_000.0f
+                * (float) (Math.PI * 2.0);
+        float yawScale = 0.22f + 0.78f * Math.abs((float) Math.cos(phase));
+        float tilt = (float) Math.sin(phase) * 0.07f;
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(iconX + 16.0f, iconY + 16.0f);
+        graphics.pose().rotate(tilt);
+        graphics.pose().scale(yawScale, 1.0f);
+        graphics.pose().translate(-(iconX + 16.0f), -(iconY + 16.0f));
+        graphics.item(held.copyWithCount(1), iconX, iconY);
+        graphics.pose().popMatrix();
+
+        int textX = x + 51;
+        Component displayName = fish == null || fish.name() == null ? held.getHoverName() : fish.name();
+        graphics.text(minecraft.font, displayName, textX, y + 7, 0xFFFFFFFF, true);
+
+        double price = fish != null && fish.price() != null ? fish.price() : 1.0;
+        if (!Double.isFinite(price) || price < 0.0) price = 1.0;
+        String size = fish != null && fish.size() != null && Float.isFinite(fish.size())
+                ? FishItemData.formatNumber(fish.size()) + " см" : "—";
+        Component quality = fish != null && !fish.qualityDisplay().getString().isBlank()
+                ? fish.qualityDisplay()
+                : Component.literal(fish == null || fish.quality().isBlank() ? "Обычное" : fish.quality());
+
+        graphics.text(minecraft.font, "Цена: " + FishItemData.formatNumber(price),
+                textX, y + 23, 0xFFFFD45A, true);
+        graphics.text(minecraft.font, "Размер: " + size,
+                textX, y + 37, 0xFFE5E7EB, true);
+        graphics.text(minecraft.font, Component.literal("Качество: ").append(quality),
+                textX, y + 51, qualityColor(fish), true);
+    }
+
+    private static int qualityColor(FishItemData fish) {
+        if (fish == null || fish.quality().isBlank()) return 0xFFE5E7EB;
+        String quality = fish.quality().toLowerCase(java.util.Locale.ROOT);
+        if (quality.contains("превосход") || quality.contains("exceptional")
+                || quality.contains("excellent")) return 0xFFFFD45A;
+        if (quality.contains("высок") || quality.contains("high")
+                || quality.contains("superior")) return 0xFFC8D2DF;
+        return 0xFFE5E7EB;
     }
 
     private static void drawCompact(GuiGraphicsExtractor graphics, Minecraft minecraft,

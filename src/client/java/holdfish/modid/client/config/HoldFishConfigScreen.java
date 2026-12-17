@@ -30,6 +30,8 @@ public final class HoldFishConfigScreen {
                 .setSaveConsumer(value -> config.inventoryCounterPosition = value).build());
         addBoolean(entries, counter, "holdfish.option.inventory_counter_extended", config.showInventoryCounterExtended,
                 defaults.showInventoryCounterExtended, v -> config.showInventoryCounterExtended = v);
+        addBoolean(entries, counter, "holdfish.option.sneak_inspect", config.showSneakInspect,
+                defaults.showSneakInspect, v -> config.showSneakInspect = v);
 
         ConfigCategory display = builder.getOrCreateCategory(Component.translatable("holdfish.category.display"));
         addBoolean(entries, display, "holdfish.option.enabled", config.enabled, defaults.enabled, v -> config.enabled = v);

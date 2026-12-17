@@ -43,6 +43,7 @@ public final class HoldFishConfig {
     public double infoMaxWidth = 120.0;
     public boolean showInventoryCounter = true;
     public boolean showInventoryCounterExtended = false;
+    public boolean showSneakInspect = true;
     public InventoryCounterPosition inventoryCounterPosition = InventoryCounterPosition.RIGHT_TOP;
 
     // Fish decoration master switch and independent effect switches.
