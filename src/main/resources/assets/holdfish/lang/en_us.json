@@ -1,5 +1,7 @@
 {
   "key.category.holdfish.main": "HoldFish",
   "key.holdfish.copy_components": "Copy held item components",
-  "key.holdfish.print_components": "Print held item components to chat"
+  "key.holdfish.print_components": "Print held item components to chat",
+  "key.holdfish.export_config": "Export HoldFish configuration",
+  "key.holdfish.import_config": "Import HoldFish configuration"
 }
