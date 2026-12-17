@@ -23,7 +23,7 @@ public final class HeldItemDisplayLayer extends RenderLayer<AvatarRenderState, P
         HoldFishConfig config = HoldFishConfig.get();
         ItemStack heldStack = state.getMainHandItemStack();
 
-        if (!config.enabled || !config.showItemIcon || heldStack.isEmpty() || state.isInvisible
+        if (!config.enabled || !config.showItemIcon || !config.isAnimationItem(heldStack) || state.isInvisible
                 || state.distanceToCameraSq > config.maxDistance * config.maxDistance
                 || state.getMainHandItemState().isEmpty()) {
             return;
