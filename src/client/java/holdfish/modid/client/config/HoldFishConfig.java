@@ -147,7 +147,7 @@ public final class HoldFishConfig {
 
     private void sanitize() {
         animationMode = Math.max(0, Math.min(3, animationMode));
-        if (animationItemPool == null || animationItemPool.isBlank()) animationItemPool = "*";
+        if (animationItemPool == null) animationItemPool = "*";
         animationItemPool = animationItemPool.trim();
         if (item == null) item = defaults().item;
         if (frontItem == null) frontItem = defaults().frontItem;
