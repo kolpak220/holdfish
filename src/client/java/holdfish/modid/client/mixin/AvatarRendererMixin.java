@@ -13,8 +13,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Adds the held item's display name to the player's vanilla nameplate.
- * Keeping this in the render-state extraction phase makes the label update
- * naturally as the synchronized main-hand stack changes.
+ * The player's name is kept on the same line so vanilla's separate score
+ * or mannequin label state is left untouched.
  */
 @Mixin(AvatarRenderer.class)
 public abstract class AvatarRendererMixin {
@@ -38,9 +38,6 @@ public abstract class AvatarRendererMixin {
             itemLabel += " ×" + heldStack.getCount();
         }
 
-        // The item name becomes the primary line; the player's name remains
-        // visible underneath it using vanilla's secondary nameplate line.
-        state.nameTag = Component.literal(itemLabel);
-        state.scoreText = entity.getName();
+        state.nameTag = Component.literal(itemLabel + " · " + entity.getName().getString());
     }
 }
