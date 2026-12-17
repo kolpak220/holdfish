@@ -2,6 +2,8 @@ package holdfish.modid.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import holdfish.modid.client.config.HoldFishConfig;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -14,6 +16,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Mixin(AvatarRenderer.class)
 public abstract class AvatarRendererMixin {
@@ -33,49 +38,67 @@ public abstract class AvatarRendererMixin {
             return;
         }
 
-        StringBuilder text = new StringBuilder();
+        List<String> blocks = new ArrayList<>();
         if (config.showItemName) {
             String itemName = config.showCustomName || heldStack.get(DataComponents.CUSTOM_NAME) == null
                     ? heldStack.getHoverName().getString()
                     : heldStack.getItem().getName(heldStack).getString();
-            text.append(itemName);
+            addBlock(blocks, itemName);
         }
         if (config.showCount && heldStack.getCount() > 1) {
-            appendLine(text, "×" + heldStack.getCount());
+            addBlock(blocks, "×" + heldStack.getCount());
         }
 
         String componentDump = heldStack.getComponents().toString();
         if (config.showEnchantments) {
-            appendFilteredComponents(text, componentDump, "enchant");
+            addFilteredComponentBlock(blocks, componentDump, "enchant");
         }
         if (config.showDurability) {
-            appendFilteredComponents(text, componentDump, "damage", "durability");
+            addFilteredComponentBlock(blocks, componentDump, "damage", "durability");
         }
         if (config.showAllComponents) {
-            appendLine(text, componentDump);
+            addBlock(blocks, componentDump);
         }
 
         if (config.showDebug) {
-            appendLine(text, "DEBUG item=" + heldStack.getItem());
+            addBlock(blocks, "DEBUG item=" + heldStack.getItem());
         }
         if (config.showAnchor) {
-            appendLine(text, "[ANCHOR]");
+            addBlock(blocks, "[ANCHOR]");
         }
         if (config.showAxes) {
-            appendLine(text, "[X / Y / Z]");
+            addBlock(blocks, "[X / Y / Z]");
         }
 
-        if (!text.isEmpty()) {
-            Component label = Component.literal(text.toString());
+        if (!blocks.isEmpty()) {
             Vec3 attachment = state.nameTagAttachment != null
                     ? state.nameTagAttachment
                     : new Vec3(0.0, state.boundingBoxHeight + 0.5, 0.0);
             attachment = attachment.add(config.info.x, config.info.y, config.info.z);
 
+            Font font = Minecraft.getInstance().font;
+            int maxWidth = (int) Math.round(config.infoMaxWidth);
+            double lineStep = 0.25;
+            double blockGap = 0.10;
+            int lineIndex = 0;
+
             poseStack.pushPose();
-            submitNodeCollector.submitNameTag(
-                    poseStack, attachment, 0, label, false, state.lightCoords, camera
-            );
+            for (String block : blocks) {
+                List<String> lines = wrapText(block, font, maxWidth);
+                for (String line : lines) {
+                    Vec3 lineAttachment = attachment.add(0.0, -lineIndex * lineStep, 0.0);
+                    submitNodeCollector.submitNameTag(
+                            poseStack, lineAttachment, 0, Component.literal(line),
+                            false, state.lightCoords, camera
+                    );
+                    lineIndex++;
+                }
+                lineIndex++;
+                // Keep a small visual gap between independently rendered information blocks.
+                if (lineIndex > 0) {
+                    // The extra line slot above is the block separator.
+                }
+            }
             poseStack.popPose();
         }
 
@@ -84,12 +107,13 @@ public abstract class AvatarRendererMixin {
         }
     }
 
-    private static void appendLine(StringBuilder target, String value) {
-        if (!target.isEmpty()) target.append("\n");
-        target.append(value);
+    private static void addBlock(List<String> blocks, String value) {
+        if (value != null && !value.isBlank()) {
+            blocks.add(value.trim());
+        }
     }
 
-    private static void appendFilteredComponents(StringBuilder target, String componentDump, String... filters) {
+    private static void addFilteredComponentBlock(List<String> blocks, String componentDump, String... filters) {
         String lower = componentDump.toLowerCase(java.util.Locale.ROOT);
         for (String filter : filters) {
             int index = lower.indexOf(filter);
@@ -97,8 +121,46 @@ public abstract class AvatarRendererMixin {
                 int start = Math.max(0, componentDump.lastIndexOf(',', index) + 1);
                 int end = componentDump.indexOf(',', index);
                 if (end < 0) end = componentDump.length();
-                appendLine(target, componentDump.substring(start, end).trim());
+                addBlock(blocks, componentDump.substring(start, end).trim());
+                return;
             }
         }
+    }
+
+    private static List<String> wrapText(String text, Font font, int maxWidth) {
+        List<String> lines = new ArrayList<>();
+        StringBuilder line = new StringBuilder();
+
+        for (String word : text.split("\\s+")) {
+            if (word.isEmpty()) continue;
+
+            String candidate = line.isEmpty() ? word : line + " " + word;
+            if (font.width(candidate) <= maxWidth) {
+                line.setLength(0);
+                line.append(candidate);
+                continue;
+            }
+
+            if (!line.isEmpty()) {
+                lines.add(line.toString());
+                line.setLength(0);
+            }
+
+            // Split unusually long words (or component identifiers) that exceed the width.
+            StringBuilder fragment = new StringBuilder();
+            for (int i = 0; i < word.length(); i++) {
+                char character = word.charAt(i);
+                String next = fragment.toString() + character;
+                if (!fragment.isEmpty() && font.width(next) > maxWidth) {
+                    lines.add(fragment.toString());
+                    fragment.setLength(0);
+                }
+                fragment.append(character);
+            }
+            line.append(fragment);
+        }
+
+        if (!line.isEmpty()) lines.add(line.toString());
+        return lines;
     }
 }
