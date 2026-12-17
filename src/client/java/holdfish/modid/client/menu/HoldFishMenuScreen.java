@@ -13,7 +13,7 @@ public final class HoldFishMenuScreen extends Screen {
     private final Screen parent;
 
     public HoldFishMenuScreen(Screen parent) {
-        super(Component.literal("HoldFish"));
+        super(Component.translatable("holdfish.screen.menu"));
         this.parent = parent;
     }
 
@@ -22,19 +22,19 @@ public final class HoldFishMenuScreen extends Screen {
         int x = this.width / 2 - 105;
         int y = Math.max(34, this.height / 2 - 60);
         int row = 24;
-        addRenderableWidget(Button.builder(Component.literal("Settings"), button ->
+        addRenderableWidget(Button.builder(Component.translatable("holdfish.menu.settings"), button ->
                 this.minecraft.gui.setScreen(HoldFishConfigScreen.create(this)))
                 .bounds(x, y, 210, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Testing fish generator"), button ->
+        addRenderableWidget(Button.builder(Component.translatable("holdfish.menu.test_generator"), button ->
                 this.minecraft.gui.setScreen(new HoldFishTestItemScreen(this)))
                 .bounds(x, y + row, 210, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Copy held item components"), button ->
+        addRenderableWidget(Button.builder(Component.translatable("holdfish.menu.copy_components"), button ->
                 HoldFishKeyBindings.exportHeldItem(this.minecraft))
                 .bounds(x, y + row * 2, 210, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Print held item components"), button ->
+        addRenderableWidget(Button.builder(Component.translatable("holdfish.menu.print_components"), button ->
                 HoldFishKeyBindings.printHeldItem(this.minecraft))
                 .bounds(x, y + row * 3, 210, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Close"), button -> onClose())
+        addRenderableWidget(Button.builder(Component.translatable("holdfish.menu.close"), button -> onClose())
                 .bounds(x, y + row * 4, 210, 20).build());
     }
 
