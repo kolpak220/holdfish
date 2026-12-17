@@ -39,60 +39,65 @@ public abstract class AvatarRendererMixin {
             return;
         }
 
-        List<String> blocks = new ArrayList<>();
-        FishItemData fish = FishItemData.from(heldStack);
-        if (fish != null) {
-            if (config.showItemName) addBlock(blocks, fish.name());
-            if (fish.size() != null) addBlock(blocks, "Size: " + FishItemData.formatNumber(fish.size()) + " cm");
-            if (!fish.quality().isBlank()) addBlock(blocks, "Quality: " + fish.quality());
-            if (fish.price() != null) addBlock(blocks, "Price: " + FishItemData.formatNumber(fish.price()));
-        } else if (config.showItemName) {
-            String itemName = config.showCustomName || heldStack.get(DataComponents.CUSTOM_NAME) == null
-                    ? heldStack.getHoverName().getString()
-                    : heldStack.getItem().getName(heldStack).getString();
-            addBlock(blocks, itemName);
-        }
+        boolean showInformationNow = config.showInfo
+                && (!config.infoOnlyWhileSneaking || state.isCrouching);
+        if (showInformationNow) {
+    List<String> blocks = new ArrayList<>();
+    FishItemData fish = FishItemData.from(heldStack);
+    if (fish != null) {
+        if (config.showItemName) addBlock(blocks, fish.name());
+        if (fish.size() != null) addBlock(blocks, "Size: " + FishItemData.formatNumber(fish.size()) + " cm");
+        if (!fish.quality().isBlank()) addBlock(blocks, "Quality: " + fish.quality());
+        if (fish.price() != null) addBlock(blocks, "Price: " + FishItemData.formatNumber(fish.price()));
+    } else if (config.showItemName) {
+        String itemName = config.showCustomName || heldStack.get(DataComponents.CUSTOM_NAME) == null
+                ? heldStack.getHoverName().getString()
+                : heldStack.getItem().getName(heldStack).getString();
+        addBlock(blocks, itemName);
+    }
 
-        if (config.showCount && heldStack.getCount() > 1) {
-            addBlock(blocks, "×" + heldStack.getCount());
-        }
+    if (config.showCount && heldStack.getCount() > 1) {
+        addBlock(blocks, "×" + heldStack.getCount());
+    }
 
-        String componentDump = heldStack.getComponents().toString();
-        if (config.showEnchantments) addFilteredComponentBlock(blocks, componentDump, "enchant");
-        if (config.showDurability) addFilteredComponentBlock(blocks, componentDump, "damage", "durability");
-        if (config.showAllComponents) addBlock(blocks, componentDump);
-        if (config.showDebug) addBlock(blocks, "DEBUG item=" + heldStack.getItem());
-        if (config.showAnchor) addBlock(blocks, "[ANCHOR]");
-        if (config.showAxes) addBlock(blocks, "[X / Y / Z]");
+    String componentDump = heldStack.getComponents().toString();
+    if (config.showEnchantments) addFilteredComponentBlock(blocks, componentDump, "enchant");
+    if (config.showDurability) addFilteredComponentBlock(blocks, componentDump, "damage", "durability");
+    if (config.showAllComponents) addBlock(blocks, componentDump);
+    if (config.showDebug) addBlock(blocks, "DEBUG item=" + heldStack.getItem());
+    if (config.showAnchor) addBlock(blocks, "[ANCHOR]");
+    if (config.showAxes) addBlock(blocks, "[X / Y / Z]");
 
-        if (!blocks.isEmpty()) {
-            // Use the same extracted name-tag attachment for local and remote players.
-            // Stack upward from the base so long labels never descend through the item/floor.
-            Vec3 attachment = state.nameTagAttachment != null
-                    ? state.nameTagAttachment
-                    : new Vec3(0.0, state.boundingBoxHeight + 0.5, 0.0);
-            attachment = attachment.add(config.info.x, config.info.y, config.info.z);
+    if (!blocks.isEmpty()) {
+        // Use the same extracted name-tag attachment for local and remote players.
+        // Stack upward from the base so long labels never descend through the item/floor.
+        Vec3 attachment = state.nameTagAttachment != null
+                ? state.nameTagAttachment
+                : new Vec3(0.0, state.boundingBoxHeight + 0.5, 0.0);
+        attachment = attachment.add(config.info.x, config.info.y, config.info.z);
 
-            Font font = Minecraft.getInstance().font;
-            int maxWidth = (int) Math.round(config.infoMaxWidth);
-            double lineStep = 0.25;
-            double blockGap = 0.10;
-            double verticalOffset = 0.0;
+        Font font = Minecraft.getInstance().font;
+        int maxWidth = (int) Math.round(config.infoMaxWidth);
+        double lineStep = 0.25;
+        double blockGap = 0.10;
+        double verticalOffset = 0.0;
 
-            poseStack.pushPose();
-            for (String block : blocks) {
-                List<String> lines = wrapText(block, font, maxWidth);
-                for (String line : lines) {
-                    Vec3 lineAttachment = attachment.add(0.0, verticalOffset, 0.0);
-                    submitNodeCollector.submitNameTag(
-                            poseStack, lineAttachment, 0, Component.literal(line),
-                            false, state.lightCoords, camera
-                    );
-                    verticalOffset += lineStep;
-                }
-                verticalOffset += blockGap;
+        poseStack.pushPose();
+        for (String block : blocks) {
+            List<String> lines = wrapText(block, font, maxWidth);
+            for (String line : lines) {
+                Vec3 lineAttachment = attachment.add(0.0, verticalOffset, 0.0);
+                submitNodeCollector.submitNameTag(
+                        poseStack, lineAttachment, 0, Component.literal(line),
+                        false, state.lightCoords, camera
+                );
+                verticalOffset += lineStep;
             }
-            poseStack.popPose();
+            verticalOffset += blockGap;
+        }
+        poseStack.popPose();
+    }
+
         }
 
         if (!config.showNickname) callbackInfo.cancel();
