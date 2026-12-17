@@ -3,7 +3,6 @@ package holdfish.modid.client.config;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import holdfish.modid.HoldFish;
-import holdfish.modid.client.fish.FishItemData;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 import net.fabricmc.loader.api.FabricLoader;
@@ -16,7 +15,6 @@ import java.nio.file.Path;
 public final class HoldFishConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("holdfish.json");
-    private static final Path EXPORT_FILE = FabricLoader.getInstance().getConfigDir().resolve("holdfish-export.json");
     private static HoldFishConfig INSTANCE = defaults();
 
     public boolean enabled = true;
@@ -25,12 +23,6 @@ public final class HoldFishConfig {
     public boolean showItemIcon = true;
     /** 0 = no pose, 1 = front one hand, 2 = front two hands, 3 = above-head two hands. */
     public int animationMode = 0;
-    /** Comma- or newline-separated registry IDs allowed to use the holding pose. */
-    public String animationItemPool = "*";
-    /** Distinguishes a user-selected pool from the legacy cod-only default during migration. */
-    public boolean animationItemPoolCustomized = false;
-    /** Require CustomFishing metadata so ordinary cod items do not trigger fish poses. */
-    public boolean requireFishMetadata = true;
     public boolean showInfo = true;
     public boolean infoOnlyWhileSneaking = false;
     public boolean showItemName = true;
@@ -103,45 +95,6 @@ public final class HoldFishConfig {
         }
     }
 
-    /** Writes every setting, including all transforms and future options, to holdfish-export.json. */
-    public static boolean exportAll() {
-        try {
-            Files.createDirectories(EXPORT_FILE.getParent());
-            Files.writeString(EXPORT_FILE, GSON.toJson(INSTANCE));
-            return true;
-        } catch (IOException exception) {
-            HoldFish.LOGGER.error("Could not export HoldFish configuration", exception);
-            return false;
-        }
-    }
-
-    /** Replaces the active configuration from holdfish-export.json and persists it as holdfish.json. */
-    public static boolean importAll() {
-        try {
-            if (!Files.isRegularFile(EXPORT_FILE)) return false;
-            HoldFishConfig imported = GSON.fromJson(Files.readString(EXPORT_FILE), HoldFishConfig.class);
-            if (imported == null) return false;
-            imported.sanitize();
-            INSTANCE = imported;
-            save();
-            return true;
-        } catch (Exception exception) {
-            HoldFish.LOGGER.error("Could not import HoldFish configuration", exception);
-            return false;
-        }
-    }
-
-    /** True when this stack belongs to the configured animation pool (and is a recognized fish by default). */
-    public boolean isAnimationItem(ItemStack stack) {
-        if (stack == null || stack.isEmpty()) return false;
-        String itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-        boolean allowed = animationItemPool.equals("*") || java.util.Arrays.stream(animationItemPool.split("[,\\r\\n]+"))
-                .map(String::trim)
-                .filter(value -> !value.isEmpty())
-                .anyMatch(itemId::equals);
-        return allowed && (!requireFishMetadata || FishItemData.from(stack) != null);
-    }
-
     public static void reset() {
         INSTANCE = defaults();
         save();
@@ -149,11 +102,6 @@ public final class HoldFishConfig {
 
     private void sanitize() {
         animationMode = Math.max(0, Math.min(3, animationMode));
-        if (animationItemPool == null) animationItemPool = "*";
-        animationItemPool = animationItemPool.trim();
-        if (!animationItemPoolCustomized && animationItemPool.equals("minecraft:cod")) {
-            animationItemPool = "*";
-        }
         if (item == null) item = defaults().item;
         if (frontItem == null) frontItem = defaults().frontItem;
         if (info == null) info = defaults().info;
