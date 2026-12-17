@@ -19,6 +19,10 @@ public final class HoldFishConfig {
     public boolean showLocalPlayer = true;
     public boolean showOtherPlayers = true;
     public boolean showItemIcon = true;
+    /** 0 = no pose, 1 = front one hand, 2 = front two hands, 3 = above-head two hands. */
+    public int animationMode = 0;
+    public boolean showInfo = true;
+    public boolean infoOnlyWhileSneaking = false;
     public boolean showItemName = true;
     public boolean showCount = true;
     public boolean showCustomName = true;
@@ -37,7 +41,10 @@ public final class HoldFishConfig {
     /** Maximum rendered width of each information block, in font pixels. */
     public double infoMaxWidth = 120.0;
 
+    /** Existing above-head item transform; also used by the no-animation mode. */
     public Transform item = new Transform(0.0, 0.55, 0.0, 0.0, 0.0, 0.0, 0.45);
+    /** Independent transform for the in-front holding modes. */
+    public Transform frontItem = new Transform(0.0, 1.25, -0.35, 0.0, 0.0, 0.0, 0.45);
     public Transform info = new Transform(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0);
     public Transform fish = new Transform(0.0, 0.8, 0.0, 0.0, 0.0, 0.0, 1.0);
 
@@ -92,7 +99,9 @@ public final class HoldFishConfig {
     }
 
     private void sanitize() {
+        animationMode = Math.max(0, Math.min(3, animationMode));
         if (item == null) item = defaults().item;
+        if (frontItem == null) frontItem = defaults().frontItem;
         if (info == null) info = defaults().info;
         if (fish == null) fish = defaults().fish;
         maxDistance = clamp(maxDistance, 1.0, 128.0);
