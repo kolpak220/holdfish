@@ -29,7 +29,8 @@ public final class HeldItemDisplayLayer extends RenderLayer<AvatarRenderState, P
             return;
         }
 
-        HoldFishConfig.Transform transform = config.item;
+        HoldFishConfig.Transform transform = (config.animationMode == 1 || config.animationMode == 2)
+                ? config.frontItem : config.item;
         FishItemData fish = FishItemData.from(heldStack);
         double fishScale = fish == null ? 1.0
                 : fish.scaleMultiplier(config.scaleFishBySize, config.fishSizeScaleModifier);
