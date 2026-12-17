@@ -6,6 +6,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -34,7 +35,7 @@ public abstract class AvatarRendererMixin {
 
         StringBuilder text = new StringBuilder();
         if (config.showItemName) {
-            String itemName = config.showCustomName || !heldStack.hasCustomHoverName()
+            String itemName = config.showCustomName || heldStack.get(DataComponents.CUSTOM_NAME) == null
                     ? heldStack.getHoverName().getString()
                     : heldStack.getItem().getName(heldStack).getString();
             text.append(itemName);
