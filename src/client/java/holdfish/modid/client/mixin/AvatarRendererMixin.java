@@ -53,11 +53,12 @@ public abstract class AvatarRendererMixin {
             FishItemData fish = FishItemData.from(heldStack);
             if (fish != null) {
                 if (config.showItemName) addBlock(blocks, fish.name());
-                if (fish.size() != null) addBlock(blocks, Component.literal(
-                        Component.translatable("holdfish.info.size", FishItemData.formatNumber(fish.size()))));
-                if (!fish.quality().isBlank()) addBlock(blocks, Component.literal(Component.translatable("holdfish.info.quality", fish.quality())));
-                if (fish.price() != null) addBlock(blocks, Component.literal(
-                        Component.translatable("holdfish.info.price", FishItemData.formatNumber(fish.price()))));
+                if (fish.size() != null) addBlock(blocks,
+                        Component.translatable("holdfish.info.size", FishItemData.formatNumber(fish.size())));
+                if (!fish.quality().isBlank()) addBlock(blocks,
+                        Component.translatable("holdfish.info.quality", fish.quality()));
+                if (fish.price() != null) addBlock(blocks,
+                        Component.translatable("holdfish.info.price", FishItemData.formatNumber(fish.price())));
             } else if (config.showItemName) {
                 Component itemName = config.showCustomName || heldStack.get(DataComponents.CUSTOM_NAME) == null
                         ? heldStack.getHoverName()
