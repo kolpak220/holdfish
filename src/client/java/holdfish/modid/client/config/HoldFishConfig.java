@@ -108,6 +108,7 @@ public final class HoldFishConfig {
         infoMaxWidth = clamp(infoMaxWidth, 40.0, 320.0);
         fishSizeScaleModifier = clamp(fishSizeScaleModifier, 0.0, 0.25);
         sanitizeTransform(item, 4.0);
+        sanitizeTransform(frontItem, 4.0);
         sanitizeTransform(info, 4.0);
         sanitizeTransform(fish, 8.0);
     }
