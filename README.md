@@ -8,6 +8,7 @@ The mod renders a small 3D copy of the player's main-hand item and displays its 
 
 - Renders the player's **main-hand item** using configurable no-pose, front-hold, or above-head presentation modes.
 - Includes vanilla arm poses for front one-hand, front two-hand, and above-head two-hand holding; the existing Minecraft item renderer is reused.
+- Holding poses are restricted to a configurable item-ID pool. By default, `minecraft:cod` is allowed and `CustomFishing` metadata is required, so ordinary cod does not trigger the pose.
 - Displays item names and stack counts.
 - Recognizes fishing items using `minecraft:custom_data.CustomFishing` and displays fish name, size, quality, and price.
 - Scales recognized fish according to their `CustomFishing.size` component, with a toggle and configurable scale modifier.
@@ -18,7 +19,12 @@ The mod renders a small 3D copy of the player's main-hand item and displays its 
 - Custom information has a master toggle, configurable position, and an Always / Only while sneaking visibility setting.
 - In-game settings screen through Mod Menu and Cloth Config.
 - Settings persist in `config/holdfish.json` and are applied by the renderer without restarting.
+- Full configuration export/import: **F8** writes every setting and transform to `config/holdfish-export.json`; **F9** imports that file and applies it. Both shortcuts can be rebound in Controls.
 - Inspect the held main-hand item with configurable keybinds: **K** copies its item data and all components to the clipboard; **J** prints the same export to your local chat (not server chat).
+
+### Animation item pool
+
+The default pool contains `minecraft:cod`, matching the supplied CustomFishing item export. With **Require fish metadata** enabled, an item must also contain `CustomFishing` data to trigger an arm pose. Add registry IDs separated by commas or new lines in the Display settings to allow other fish base items.
 
 ### Fish size scaling
 
