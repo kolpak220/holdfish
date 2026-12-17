@@ -16,15 +16,15 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Submits the held-item label as part of the player's render pass.
- * This also covers the local player, whose vanilla nameplate is normally
- * suppressed and therefore has no extracted name-tag attachment.
+ * Adds the held-item label during AvatarRenderer's actual name-display pass.
+ * Minecraft 26.3 declares submitNameDisplay(AvatarRenderState, PoseStack,
+ * SubmitNodeCollector, CameraRenderState); it does not declare submit().
  */
 @Mixin(AvatarRenderer.class)
 public abstract class AvatarRendererMixin {
     private static final double MAX_LABEL_DISTANCE_SQUARED = 32.0 * 32.0;
 
-    @Inject(method = "submit", at = @At("TAIL"))
+    @Inject(method = "submitNameDisplay", at = @At("TAIL"))
     private void holdfish$submitHeldItemLabel(
             AvatarRenderState state,
             PoseStack poseStack,
@@ -43,16 +43,11 @@ public abstract class AvatarRendererMixin {
             label = Component.literal(label.getString() + " ×" + heldStack.getCount());
         }
 
-        // Vanilla only populates nameTagAttachment when its own nameplate is
-        // eligible to render. Provide the equivalent head-height anchor when
-        // that is absent (notably for the local player).
         Vec3 attachment = state.nameTagAttachment != null
                 ? state.nameTagAttachment
                 : new Vec3(0.0, state.boundingBoxHeight + 0.5, 0.0);
 
         poseStack.pushPose();
-        poseStack.translate(0.0F, 0.30F, 0.0F);
-
         submitNodeCollector.order(0).submitNameTag(
                 poseStack,
                 attachment,
@@ -62,7 +57,6 @@ public abstract class AvatarRendererMixin {
                 state.lightCoords,
                 camera
         );
-
         poseStack.popPose();
     }
 }
