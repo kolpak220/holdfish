@@ -24,12 +24,12 @@ public final class HoldFishConfigScreen {
                 .setDefaultValue(0).setMin(0).setMax(3)
                 .setSaveConsumer(v -> config.animationMode = v).build());
         display.addEntry(entries.startStrField(Component.literal("Animation item pool (comma/newline-separated IDs)"), config.animationItemPool)
-                .setDefaultValue("minecraft:cod")
+                .setDefaultValue("*")
                 .setSaveConsumer(v -> config.animationItemPool = v).build());
         display.addEntry(entries.startBooleanToggle(Component.literal("Require fish metadata (CustomFishing)"), config.requireFishMetadata)
                 .setDefaultValue(true).setSaveConsumer(v -> config.requireFishMetadata = v).build());
         display.addEntry(entries.startTextDescription(Component.literal(
-                "Default pool: minecraft:cod. With fish metadata required, only items containing CustomFishing data trigger the arm pose. Add more item IDs to the pool if your fish use other base items."
+                "Default pool: * (all recognized fish). With fish metadata required, every item containing CustomFishing data can trigger the arm pose, regardless of its Minecraft base item. Replace * with specific registry IDs to narrow the pool."
         )).build());
         display.addEntry(entries.startTextDescription(Component.literal(
                 "Full config backup: press F8 to export all settings to config/holdfish-export.json; press F9 to import that file. You can rebind both keys in Controls."
