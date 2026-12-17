@@ -6,7 +6,8 @@
     "ExampleClientMixin",
     "AvatarRendererMixin",
     "PlayerModelMixin",
-    "ItemInHandLayerMixin"
+    "ItemInHandLayerMixin",
+    "FirstPersonFishEffectsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

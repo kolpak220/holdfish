@@ -28,6 +28,8 @@ public final class HoldFishConfigScreen {
                 .setEnumNameProvider(value -> Component.translatable(
                         "holdfish.counter.position." + value.name().toLowerCase(java.util.Locale.ROOT)))
                 .setSaveConsumer(value -> config.inventoryCounterPosition = value).build());
+        addBoolean(entries, counter, "holdfish.option.inventory_counter_extended", config.showInventoryCounterExtended,
+                defaults.showInventoryCounterExtended, v -> config.showInventoryCounterExtended = v);
 
         ConfigCategory display = builder.getOrCreateCategory(Component.translatable("holdfish.category.display"));
         addBoolean(entries, display, "holdfish.option.enabled", config.enabled, defaults.enabled, v -> config.enabled = v);
@@ -88,6 +90,7 @@ public final class HoldFishConfigScreen {
         addDouble(entries, effects, "holdfish.effect.highlight_speed", config.effectHighlightSpeed, defaults.effectHighlightSpeed, 0.0, 5.0, v -> config.effectHighlightSpeed = v);
         addDouble(entries, effects, "holdfish.effect.size_min_scale", config.effectSizeMinScale, defaults.effectSizeMinScale, 0.1, 2.0, v -> config.effectSizeMinScale = v);
         addDouble(entries, effects, "holdfish.effect.size_max_scale", config.effectSizeMaxScale, defaults.effectSizeMaxScale, 0.1, 3.0, v -> config.effectSizeMaxScale = v);
+        addDouble(entries, effects, "holdfish.effect.price_5", config.effectPriceTier5, defaults.effectPriceTier5, 0.01, 1000000.0, v -> config.effectPriceTier5 = v);
         addDouble(entries, effects, "holdfish.effect.price_10", config.effectPriceTier10, defaults.effectPriceTier10, 0.01, 1000000.0, v -> config.effectPriceTier10 = v);
         addDouble(entries, effects, "holdfish.effect.price_20", config.effectPriceTier20, defaults.effectPriceTier20, 0.01, 1000000.0, v -> config.effectPriceTier20 = v);
         addDouble(entries, effects, "holdfish.effect.price_30", config.effectPriceTier30, defaults.effectPriceTier30, 0.01, 1000000.0, v -> config.effectPriceTier30 = v);

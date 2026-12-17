@@ -101,12 +101,12 @@
   "holdfish.effect.highlight_speed": "Скорость движения блика",
   "holdfish.effect.size_min_scale": "Минимальный масштаб декораций (размер 1)",
   "holdfish.effect.size_max_scale": "Максимальный масштаб декораций (размер 100+)",
-  "holdfish.effect.price_10": "Порог ценового уровня 1",
-  "holdfish.effect.price_20": "Порог ценового уровня 2",
-  "holdfish.effect.price_30": "Порог ценового уровня 3",
-  "holdfish.effect.price_40": "Порог ценового уровня 4",
-  "holdfish.effect.price_50": "Порог ценового уровня 5",
-  "holdfish.effect.color_hint": "Фрагменты отделяются от рыбы и падают, как выброшенные предметы Minecraft. Цена определяет количество (1–9, 10+, 20+, 30+, 40+, 50+); качество добавляет серебряный или золотой оттенок. Размер масштабирует фрагменты. Случайность меняет направление, форму и вращение.",
+  "holdfish.effect.price_10": "Граница цены 10",
+  "holdfish.effect.price_20": "Граница цены 20",
+  "holdfish.effect.price_30": "Граница цены 30",
+  "holdfish.effect.price_40": "Граница цены 40",
+  "holdfish.effect.price_50": "Граница цены 50",
+  "holdfish.effect.color_hint": "Фрагменты падают как выброшенные предметы Minecraft. Количество зависит от цены: 1–5 — 2–3, 6–10 — 5–6, 11–20 — 8–12, 21–30 — 14–18, 31–40 — 20–24, 41–50 — 26–32, 51+ — 34–40. Качество добавляет серебряный или золотой оттенок. Размер масштабирует фрагменты.",
   "holdfish.effect.falling_chips": "Включить падающие воксельные фрагменты",
   "holdfish.effect.chip_randomness": "Случайность фрагментов",
   "holdfish.effect.chip_gravity": "Гравитация падения фрагментов",
@@ -118,5 +118,7 @@
   "holdfish.counter.position.left_top": "Слева сверху",
   "holdfish.counter.position.right_top": "Справа сверху",
   "holdfish.counter.position.left_bottom": "Слева снизу",
-  "holdfish.counter.position.right_bottom": "Справа снизу"
+  "holdfish.counter.position.right_bottom": "Справа снизу",
+  "holdfish.option.inventory_counter_extended": "Расширенный режим (названия рыб, цена и количество)",
+  "holdfish.effect.price_5": "Граница цены 5"
 }

@@ -43,7 +43,7 @@ public final class FishEffectsRenderer {
                 ^ Double.doubleToLongBits(fish.price() == null ? 0.0 : fish.price())
                 ^ Float.floatToIntBits(fish.size() == null ? 0.0f : fish.size())
                 ^ (long) quality * 0xD1B54A32D192ED03L);
-        int chipCount = chipCountForTier(price, config.effectChipCount);
+        int chipCount = chipCountForTier(price, config.effectChipCount, seed);
         double chipScale = config.effectChipSize * effectScale;
         double gravity = config.effectChipGravity;
         double randomness = config.effectChipRandomness;
@@ -159,15 +159,25 @@ public final class FishEffectsRenderer {
         return 0;
     }
 
-    /** Tier 1 is the 1–9 range, then 10+, 20+, 30+, 40+, 50+. */
+    /** Seven price bands: 1–5, 6–10, 11–20, 21–30, 31–40, 41–50, and 51+. */
     private static int priceTier(Double price, HoldFishConfig config) {
         if (price == null || !Double.isFinite(price) || price < 1.0) return 0;
-        if (price >= config.effectPriceTier50) return 6;
-        if (price >= config.effectPriceTier40) return 5;
-        if (price >= config.effectPriceTier30) return 4;
-        if (price >= config.effectPriceTier20) return 3;
-        if (price >= config.effectPriceTier10) return 2;
-        return 1;
+        if (price <= config.effectPriceTier5) return 1;
+        if (price <= config.effectPriceTier10) return 2;
+        if (price <= config.effectPriceTier20) return 3;
+        if (price <= config.effectPriceTier30) return 4;
+        if (price <= config.effectPriceTier40) return 5;
+        if (price <= config.effectPriceTier50) return 6;
+        return 7;
+    }
+
+    private static int chipCountForTier(int tier, int configuredMaximum, long seed) {
+        int[] minimum = {0, 2, 5, 8, 14, 20, 26, 34};
+        int[] maximum = {0, 3, 6, 12, 18, 24, 32, 40};
+        if (tier <= 0 || tier >= minimum.length) return 0;
+        int range = maximum[tier] - minimum[tier] + 1;
+        int randomCount = minimum[tier] + (int) (random01(mix64(seed ^ 0xA0761D6478BD642FL)) * range);
+        return Math.min(Math.max(0, configuredMaximum), randomCount);
     }
 
     private static int varyColor(int color, double factor) {

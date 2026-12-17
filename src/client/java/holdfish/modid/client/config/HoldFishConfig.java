@@ -42,6 +42,7 @@ public final class HoldFishConfig {
     public double maxDistance = 32.0;
     public double infoMaxWidth = 120.0;
     public boolean showInventoryCounter = true;
+    public boolean showInventoryCounterExtended = false;
     public InventoryCounterPosition inventoryCounterPosition = InventoryCounterPosition.RIGHT_TOP;
 
     // Fish decoration master switch and independent effect switches.
@@ -82,7 +83,8 @@ public final class HoldFishConfig {
     public double effectSizeMinScale = 0.65;
     public double effectSizeMaxScale = 1.40;
 
-    // Price thresholds for the six visual tiers: below 10, 10+, 20+, 30+, 40+, 50+.
+    // Price boundaries for chip-count tiers: 1–5, 6–10, 11–20, 21–30, 31–40, 41–50, 51+.
+    public double effectPriceTier5 = 5.0;
     public double effectPriceTier10 = 10.0;
     public double effectPriceTier20 = 20.0;
     public double effectPriceTier30 = 30.0;
@@ -188,7 +190,8 @@ public final class HoldFishConfig {
         effectHighlightSpeed = clamp(effectHighlightSpeed, 0.0, 5.0);
         effectSizeMinScale = clamp(effectSizeMinScale, 0.1, 2.0);
         effectSizeMaxScale = clamp(effectSizeMaxScale, effectSizeMinScale, 3.0);
-        effectPriceTier10 = clamp(effectPriceTier10, 0.01, 1000000.0);
+        effectPriceTier5 = clamp(effectPriceTier5, 0.01, 1000000.0);
+        effectPriceTier10 = clamp(effectPriceTier10, effectPriceTier5, 1000000.0);
         effectPriceTier20 = clamp(effectPriceTier20, effectPriceTier10, 1000000.0);
         effectPriceTier30 = clamp(effectPriceTier30, effectPriceTier20, 1000000.0);
         effectPriceTier40 = clamp(effectPriceTier40, effectPriceTier30, 1000000.0);
