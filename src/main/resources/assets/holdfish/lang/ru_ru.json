@@ -59,7 +59,7 @@
   "holdfish.test.randomize": "Случайные параметры",
   "holdfish.test.give": "Выдать себе тестовую рыбу",
   "holdfish.test.permission_note": "Используется minecraft:cod с данными CustomFishing. Требуются права сервера.",
-  "holdfish.message.prefix": "HoldFish: {0}",
+  "holdfish.message.prefix": "HoldFish: %s",
   "holdfish.message.copied_components": "Компоненты предмета скопированы в буфер обмена.",
   "holdfish.message.hold_item_first": "Сначала возьмите предмет в основную руку.",
   "holdfish.message.join_world": "Сначала войдите в мир или на сервер.",
@@ -67,10 +67,10 @@
   "holdfish.message.invalid_fish_id": "ID рыбы содержит недопустимые символы.",
   "holdfish.message.invalid_size_price": "Размер и цена должны быть положительными числами.",
   "holdfish.message.test_item_sent": "Команда выдачи тестового предмета отправлена. Сервер должен разрешать /give (нужны права оператора или читы).",
-  "holdfish.info.size": "Размер: {0} см",
-  "holdfish.info.quality": "Качество: {0}",
-  "holdfish.info.price": "Цена: {0}",
-  "holdfish.info.debug_item": "ОТЛАДКА: предмет={0}",
+  "holdfish.info.size": "Размер: %s см",
+  "holdfish.info.quality": "Качество: %s",
+  "holdfish.info.price": "Цена: %s",
+  "holdfish.info.debug_item": "ОТЛАДКА: предмет=%s",
   "holdfish.info.anchor": "[ТОЧКА ПРИВЯЗКИ]",
   "holdfish.info.axes": "[ОСИ X / Y / Z]"
 }
