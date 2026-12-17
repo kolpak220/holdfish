@@ -32,13 +32,17 @@ public record FishItemData(String id, Component name, String quality, Component 
         Component qualityDisplay = Component.empty();
         int qualityStart = rawName.lastIndexOf('(');
         if (qualityStart >= 0 && rawName.endsWith(")")) {
-            String suffix = rawName.substring(qualityStart + 1, rawName.length() - 1).trim();
+            String rawSuffix = rawName.substring(qualityStart + 1, rawName.length() - 1);
+            int leadingWhitespace = 0;
+            while (leadingWhitespace < rawSuffix.length()
+                    && Character.isWhitespace(rawSuffix.charAt(leadingWhitespace))) leadingWhitespace++;
+            String suffix = rawSuffix.trim();
             quality = suffix.replaceFirst("(?iu)\\s+(?:качества?|quality)\\s*$", "").trim();
             int nameEnd = qualityStart;
             while (nameEnd > 0 && Character.isWhitespace(rawName.charAt(nameEnd - 1))) nameEnd--;
             displayName = sliceWithStyles(displayName, 0, nameEnd);
-            qualityDisplay = sliceWithStyles(displayNameSource(customName, stack), qualityStart,
-                    rawName.length() - qualityStart);
+            qualityDisplay = sliceWithStyles(displayNameSource(customName, stack),
+                    qualityStart + 1 + leadingWhitespace, quality.length());
         }
 
         Float size = fishing.getFloat("size").orElse(null);

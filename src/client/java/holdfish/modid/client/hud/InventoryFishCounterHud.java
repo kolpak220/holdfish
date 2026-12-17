@@ -78,7 +78,13 @@ public final class InventoryFishCounterHud {
                                     HoldFishConfig config, ItemStack held) {
         FishItemData fish = FishItemData.from(held);
         int panelWidth = Math.min(178, graphics.guiWidth() - MARGIN * 2);
-        int panelHeight = 72;
+        Component quality = fish != null && !fish.qualityDisplay().getString().isBlank()
+                ? fish.qualityDisplay()
+                : Component.literal(fish == null || fish.quality().isBlank() ? "Обычное" : fish.quality());
+        int textX = MARGIN + 51;
+        int qualityWidth = Math.max(1, panelWidth - 59);
+        var qualityLines = minecraft.font.split(quality, qualityWidth);
+        int panelHeight = 60 + Math.max(0, qualityLines.size() - 1) * 10;
         int x = isRight(config) ? graphics.guiWidth() - MARGIN - panelWidth : MARGIN;
         int y = isBottom(config) ? graphics.guiHeight() - MARGIN - panelHeight : MARGIN;
 
@@ -90,17 +96,9 @@ public final class InventoryFishCounterHud {
 
         int iconX = x + 8;
         int iconY = y + 22;
-        float phase = (System.nanoTime() % 6_000_000_000L) / 6_000_000_000.0f
-                * (float) (Math.PI * 2.0);
-        float yawScale = 0.22f + 0.78f * Math.abs((float) Math.cos(phase));
-        float tilt = (float) Math.sin(phase) * 0.07f;
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(iconX + 16.0f, iconY + 16.0f);
-        graphics.pose().rotate(tilt);
-        graphics.pose().scale(yawScale, 1.0f);
-        graphics.pose().translate(-(iconX + 16.0f), -(iconY + 16.0f));
+        // GUI item rendering uses the real item icon/model atlas. Keep it still
+        // rather than faking a 3D turn by squashing a 2D icon.
         graphics.item(held.copyWithCount(1), iconX, iconY);
-        graphics.pose().popMatrix();
 
         int textX = x + 51;
         Component displayName = fish == null || fish.name() == null ? held.getHoverName() : fish.name();
@@ -110,16 +108,14 @@ public final class InventoryFishCounterHud {
         if (!Double.isFinite(price) || price < 0.0) price = 1.0;
         String size = fish != null && fish.size() != null && Float.isFinite(fish.size())
                 ? FishItemData.formatNumber(fish.size()) + " см" : "—";
-        Component quality = fish != null && !fish.qualityDisplay().getString().isBlank()
-                ? fish.qualityDisplay()
-                : Component.literal(fish == null || fish.quality().isBlank() ? "Обычное" : fish.quality());
-
         graphics.text(minecraft.font, "Цена: " + FishItemData.formatNumber(price),
                 textX, y + 23, 0xFFFFD45A, true);
         graphics.text(minecraft.font, "Размер: " + size,
                 textX, y + 37, 0xFFE5E7EB, true);
-        graphics.text(minecraft.font, Component.literal("Качество: ").append(quality),
-                textX, y + 51, qualityColor(fish), true);
+        for (int i = 0; i < qualityLines.size(); i++) {
+            graphics.text(minecraft.font, qualityLines.get(i), textX, y + 51 + i * 10,
+                    qualityColor(fish), true);
+        }
     }
 
     private static int qualityColor(FishItemData fish) {
