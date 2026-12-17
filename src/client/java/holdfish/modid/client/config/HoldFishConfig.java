@@ -9,7 +9,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Persistent client preferences. Item and future fish transforms are intentionally independent. */
+/** Persistent client preferences. */
 public final class HoldFishConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("holdfish.json");
@@ -24,7 +24,9 @@ public final class HoldFishConfig {
     public boolean showCustomName = true;
     public boolean showEnchantments = false;
     public boolean showDurability = false;
-    public boolean showNickname = false;
+    public boolean showAllComponents = false;
+    /** Whether vanilla player nameplates remain visible while the player holds an item. */
+    public boolean showNickname = true;
     public boolean showDebug = false;
     public boolean showAnchor = false;
     public boolean showAxes = false;
@@ -32,6 +34,7 @@ public final class HoldFishConfig {
     public double maxDistance = 32.0;
 
     public Transform item = new Transform(0.0, 0.55, 0.0, 0.0, 0.0, 0.0, 0.45);
+    public Transform info = new Transform(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0);
     public Transform fish = new Transform(0.0, 0.8, 0.0, 0.0, 0.0, 0.0, 1.0);
 
     public static final class Transform {
@@ -86,16 +89,22 @@ public final class HoldFishConfig {
 
     private void sanitize() {
         if (item == null) item = defaults().item;
+        if (info == null) info = defaults().info;
         if (fish == null) fish = defaults().fish;
         maxDistance = clamp(maxDistance, 1.0, 128.0);
-        item.scale = clamp(item.scale, 0.05, 4.0);
-        fish.scale = clamp(fish.scale, 0.05, 8.0);
-        item.x = clamp(item.x, -4.0, 4.0);
-        item.y = clamp(item.y, -4.0, 8.0);
-        item.z = clamp(item.z, -4.0, 4.0);
-        fish.x = clamp(fish.x, -4.0, 4.0);
-        fish.y = clamp(fish.y, -4.0, 8.0);
-        fish.z = clamp(fish.z, -4.0, 4.0);
+        sanitizeTransform(item, 4.0);
+        sanitizeTransform(info, 4.0);
+        sanitizeTransform(fish, 8.0);
+    }
+
+    private static void sanitizeTransform(Transform transform, double scaleMax) {
+        transform.scale = clamp(transform.scale, 0.05, scaleMax);
+        transform.x = clamp(transform.x, -4.0, 4.0);
+        transform.y = clamp(transform.y, -8.0, 8.0);
+        transform.z = clamp(transform.z, -4.0, 4.0);
+        transform.rotationX = clamp(transform.rotationX, -180.0, 180.0);
+        transform.rotationY = clamp(transform.rotationY, -180.0, 180.0);
+        transform.rotationZ = clamp(transform.rotationZ, -180.0, 180.0);
     }
 
     private static double clamp(double value, double min, double max) {
