@@ -20,8 +20,6 @@ public final class HoldFishConfigScreen {
         ConfigCategory display = builder.getOrCreateCategory(Component.literal("Display"));
         addBoolean(entries, display, "Enable HoldFish", config.enabled, v -> config.enabled = v, true);
         addBoolean(entries, display, "Show item icon", config.showItemIcon, v -> config.showItemIcon = v, true);
-        addBoolean(entries, display, "Show for local player", config.showLocalPlayer, v -> config.showLocalPlayer = v, true);
-        addBoolean(entries, display, "Show for other players", config.showOtherPlayers, v -> config.showOtherPlayers = v, true);
         display.addEntry(entries.startDoubleField(Component.literal("Maximum distance"), config.maxDistance)
                 .setDefaultValue(32.0).setMin(1.0).setMax(128.0)
                 .setSaveConsumer(v -> config.maxDistance = v).build());
